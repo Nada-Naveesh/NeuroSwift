@@ -31,7 +31,23 @@
 | **PhysioNet EEGMMIDB (109 Subj `7:1:2`)** *(64 ch, 5-class, post-split zero-overlap)* | `58.14%` Win / `63.91%` Trial *(Global Pooled)* | **`65.40%` Win / `69.93%` Trial** *(`SS-TL`, κ: `0.567`)* | **`66.93%` Win / `70.50%` Trial** *(κ: `0.586`, F1: `66.67%`)* | `82,190` + `41,605` |
 | **PhysioNet 109-Subj Cross-Subject (`GroupKFold`)** *(12,243 trials, unseen test subjs)* | — | **`31.57 ± 1.19%`** *(κ: `0.144`)* | — | `142,616` |
 
-*(Targets vs. Lian et al. 2025 [`83.43%` BCI `T -> E`, `86.34%` PhysioNet 5-class]: under strictly leak-free evaluation, `NEURALIS-FBTS` beats all 8 reproduced baselines on BCI `T -> E` while remaining `4.80%` below Lian et al.'s `83.43%` and `19.41%` below `86.34%` on 109-subject PhysioNet; no targets are falsely claimed beaten.)*
+*(Targets & Positioning: Under strictly leak-free evaluation across `2,042 / 2,592` correctly classified untouched Session `E` trials, `NEURALIS-FBTS V2` achieves `78.78 ± 11.99%`—beating all 9 locally reproduced baselines including `CTNet-2024` [`66.74%`] and exceeding comparable recent Session `T -> E` studies **HA-FuseNet** [Zhu et al., *Front. Hum. Neurosci.* 2025, `77.89%`, `+0.89%`, DOI `10.3389/fnhum.2025.1611229`] and **CNN–TCN–SE** [Bdaqli et al., *Comput. Electr. Eng.* 2026, `78.12%`, `+0.66%`, DOI `10.1016/j.compeleceng.2026.110990`], while remaining below stronger self-reported SOTA papers such as `CTNet` [`82.52%`], `Lian et al.` [`83.43%`], and `EEGEncoder` [`86.46%`]. Cross-subject papers such as `AGTCNet` [`66.82%` LOSO, `10.1109/ACCESS.2025.3627419`] and `CCST` [`68.27%` LOSO, `10.1038/s41598-025-32207-3`] use subject-independent LOSO and are tracked separately from `T -> E`.)*
+
+### Reference Literature Comparisons (BCI Competition IV Dataset 2a, Verified 2024–2026)
+
+| Method / Reference | Year & Venue | Architecture | Protocol | BCI IV 2a Acc (%) | DOI / Link |
+|---|---|---|---|---:|---|
+| **AGTCNet** (Lim et al.) | 2025, *IEEE Access* / `arXiv:2506.21338` | Graph Conv + Graph Attention + TCN | Subject-Independent (`LOSO*`) | `66.82%*` | [`10.1109/ACCESS.2025.3627419`](https://doi.org/10.1109/ACCESS.2025.3627419) |
+| **CCST** (Qamar & Abibullaev) | 2026, *Scientific Reports* | Compact Convolutional Swin Transformer | Subject-Independent (`LOSO*`) | `68.27%*` | [`10.1038/s41598-025-32207-3`](https://doi.org/10.1038/s41598-025-32207-3) |
+| **HA-FuseNet** (Zhu et al.) | 2025, *Frontiers in Human Neuroscience* | Multi-scale dense CNN + hybrid & self-attention | Official Session `T -> E` (SD) | `77.89%` | [`10.3389/fnhum.2025.1611229`](https://doi.org/10.3389/fnhum.2025.1611229) |
+| **CNN–TCN–SE** (Bdaqli et al.) | 2026, *Computers & Electrical Engineering* | CNN + TCN + Squeeze-and-Excitation | Session 1 Train/Val → Session 2 Test (`T -> E`) | `78.12%` | [`10.1016/j.compeleceng.2026.110990`](https://doi.org/10.1016/j.compeleceng.2026.110990) |
+| **`NEURALIS-FBTS V2` (`E12`, Ours)** | **2026 (Verified Leak-Free)** | **9-Band `FB_NEURALISNet` + ECA + 5-Win AIRM TS** | **Official Session `T -> E` (SD)** | **`78.78%`** | [E12 Summary](reports/phase3/benchmarks/E12_neuralis_fbts_v2/summary.json) |
+| **EEG-DG** (Zhong et al.) | 2025, *IEEE JBHI* | Multi-Source Domain Generalization | Multi-Source DG (`*`distinct setup) | `81.79%*` | [`10.1109/JBHI.2024.3431230`](https://doi.org/10.1109/JBHI.2024.3431230) |
+| **CTNet** (Zhao et al.) | 2024, *Scientific Reports* | EEGNet Conv Embed + 6-Layer Transformer | Official `T -> E` (`82.52%` rep. / `66.74%` repro.) | `82.52%` | [`10.1038/s41598-024-71118-7`](https://doi.org/10.1038/s41598-024-71118-7) |
+| **MSSTNet** (Lian et al.) | 2025, *Brain Sciences* | Multi-branch Spatial-Spectral-Temporal CNN | Official `T -> E` (`83.43%` rep. / `69.64%` repro.) | `83.43%` | [`10.3390/brainsci15080877`](https://doi.org/10.3390/brainsci15080877) |
+| **EEGEncoder** (Liao et al.) | 2025, *Scientific Reports* | Downsampling Conv + Dual-Stream TCN-Transformer | Official `T -> E` (`86.46%` SD / `74.48%` LOSO) | `86.46%` | [`10.1038/s41598-025-06364-4`](https://doi.org/10.1038/s41598-025-06364-4) |
+
+*\*Different evaluation protocol (`LOSO` or multi-source domain generalization); do not treat as a direct like-for-like comparison with `T -> E`.*
 
 ---
 

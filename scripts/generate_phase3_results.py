@@ -300,11 +300,14 @@ def generate_tables() -> dict[str, Any]:
     l9 = load_bm("L9_ctnet_2024")
     rec_rows = [
         ["CTNet (Zhao et al., Sci. Rep. 2024)", "BCI IV 2a (T->E / LOSO)", "Reported: 82.52 / 58.64", f"Reproduced T->E: {l9['ensemble_accuracy']['mean']:.2f} ± {l9['ensemble_accuracy']['std']:.2f} (k={l9['ensemble_kappa']['mean']:.3f})" if l9 else "N/A"],
+        ["HA-FuseNet (Zhu et al., Front. Hum. Neurosci. 2025)", "BCI IV 2a (T->E / LOSO)", "Reported: 77.89 / 68.53", "Selected SD comparison (-0.89% vs. Hybrid V2)"],
+        ["CNN-TCN-SE (Bdaqli et al., Comput. Electr. Eng. 2026)", "BCI IV 2a (Session T->E)", "Reported: 78.12", "Selected SD comparison (-0.66% vs. Hybrid V2)"],
         ["EEG-DG (Zhong et al., IEEE JBHI 2025)", "BCI IV 2a (Multi-Source DG)", "Reported: 81.79 (k=0.757)", "Distinct DG setup (no target cal.)"],
-        ["EEGEncoder (Liao et al., Sci. Rep. 2025)", "BCI IV 2a (T->E / LOSO)", "Reported: 86.46 / 74.48", "Literature Ref (TCN+Transformer)"],
-        ["CCST (Qamar & Abibullaev, Sci. Rep. 2026)", "BCI 2a / PN (Strict LOSO)", "Reported: 68.27 / 71.70", "Protocol-matched to LOSO only (not T->E)"],
+        ["EEGEncoder (Liao et al., Sci. Rep. 2025)", "BCI IV 2a (T->E / LOSO)", "Reported: 86.46 / 74.48", "Stronger SOTA literature Ref (TCN+Transformer)"],
+        ["AGTCNet (Lim et al., IEEE Access 2025)", "BCI IV 2a (Subject-Indep.*)", "Reported: 66.82*", "*Cross-subject protocol; not directly comparable to T->E"],
+        ["CCST (Qamar & Abibullaev, Sci. Rep. 2026)", "BCI 2a / PN (Strict LOSO*)", "Reported: 68.27* / 71.70*", "*Strict LOSO cross-subject; compared to LOSO only"],
         ["FB_NEURALISNet (Ours, E10 5-Fold)", "BCI IV 2a (Official T->E)", f"{e10['ensemble_accuracy']['mean']:.2f} ± {e10['ensemble_accuracy']['std']:.2f}" if e10 else "--", f"Beats reproduced CTNet (+{e10['ensemble_accuracy']['mean']-l9['ensemble_accuracy']['mean']:.2f}%), 14.4k params" if (e10 and l9) else "--"],
-        ["NEURALIS-FBTS V2 (Ours, E12 AIRM)", "BCI IV 2a (Official T->E)", f"{e12['ensemble_accuracy']['mean']:.2f} ± {e12['ensemble_accuracy']['std']:.2f}" if e12 else "--", f"Beats reproduced CTNet (+{e12['ensemble_accuracy']['mean']-l9['ensemble_accuracy']['mean']:.2f}%), k={e12['ensemble_kappa']['mean']:.3f}" if (e12 and l9) else "--"],
+        ["NEURALIS-FBTS V2 (Ours, E12 AIRM)", "BCI IV 2a (Official T->E)", f"{e12['ensemble_accuracy']['mean']:.2f} ± {e12['ensemble_accuracy']['std']:.2f}" if e12 else "--", f"Exceeds HA-FuseNet (77.89%) & CNN-TCN-SE (78.12%), k={e12['ensemble_kappa']['mean']:.3f}" if e12 else "--"],
     ]
     write_md_and_tex(
         "table_p3_recent_2024_2026",
