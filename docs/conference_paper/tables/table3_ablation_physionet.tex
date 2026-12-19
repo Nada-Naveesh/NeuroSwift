@@ -1,0 +1,23 @@
+\begin{table*}[!t]
+\centering
+\caption{Controlled Ablation on Deduplicated PhysioNet EEGMMIDB (5 Classes, 3 Outer Splits, $n=191$ Test Trials/Split)}
+\label{tab:ablation_pn}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Exp} & \textbf{Configuration} & \textbf{Params} & \textbf{Val Bal Acc (\%)} & \textbf{Test Acc (\%)} & \textbf{Macro F1 (\%)} & \textbf{Cohen's $\kappa$} \\
+\midrule
+E1 & Baseline (\texttt{NeuroSwiftModel}, raw splits) & 332,426 & 73.39 $\pm$ 5.53 & 69.98 $\pm$ 2.47 & 70.21 $\pm$ 2.53 & 0.624 $\pm$ 0.032 \\
+E2 & E1 + 8--30 Hz + Train Scaler & 332,426 & 75.40 $\pm$ 2.93 & 74.35 $\pm$ 2.28 & 74.83 $\pm$ 2.13 & 0.679 $\pm$ 0.029 \\
+E3a & Single-Scale \texttt{NEURALISNet} ($k=[5]$) & 117,013 & 71.31 $\pm$ 5.57 & 70.68 $\pm$ 7.04 & 70.30 $\pm$ 7.73 & 0.634 $\pm$ 0.087 \\
+E3 & Multi-Scale \texttt{NEURALISNet} ($k=[3,7,15]$) & 142,613 & 77.20 $\pm$ 0.81 & 73.47 $\pm$ 4.26 & 73.80 $\pm$ 4.45 & 0.668 $\pm$ 0.053 \\
+E4a & Multi-Scale + SE Attention & 144,420 & 73.43 $\pm$ 3.01 & 69.46 $\pm$ 4.84 & 69.86 $\pm$ 5.06 & 0.619 $\pm$ 0.061 \\
+E4 & Multi-Scale + ECA Attention & 142,616 & 73.40 $\pm$ 1.74 & 71.55 $\pm$ 3.16 & 71.91 $\pm$ 2.77 & 0.643 $\pm$ 0.041 \\
+E5 & E4 + Temporal Attention (Rejected) & 142,630 & 68.29 $\pm$ 9.30 & 64.22 $\pm$ 7.86 & 64.74 $\pm$ 8.17 & 0.551 $\pm$ 0.098 \\
+E6 & E4 + Train Stochastic Crops \& Aug & 142,616 & 73.29 $\pm$ 1.54 & 74.52 $\pm$ 5.17 & 74.91 $\pm$ 5.29 & 0.681 $\pm$ 0.065 \\
+\midrule
+E8 & Final Single NEURALISNet (MultiCrop) & 142,616 & -- & 70.51 $\pm$ 3.56 & 70.96 $\pm$ 3.47 & 0.631 $\pm$ 0.044 \\
+E9-Cal & 5-Model Ensemble + Val Calibration & 713,080 & -- & 74.69 $\pm$ 1.32 & 75.22 $\pm$ 1.66 & -- \\
+\textbf{E9} & \textbf{5-Model Ensemble (Soft-Vote)} & \textbf{713,080} & -- & \textbf{75.92 $\pm$ 0.91} & \textbf{76.36 $\pm$ 1.27} & \textbf{0.698 $\pm$ 0.011} \\
+\bottomrule
+\end{tabular}
+\end{table*}

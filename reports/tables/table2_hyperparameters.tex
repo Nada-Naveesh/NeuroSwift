@@ -1,0 +1,21 @@
+\begin{table}[!t]
+\centering
+\caption{Architecture and Training Configuration Summary}
+\label{tab:hyperparams}
+\begin{tabular}{p{2.4cm}p{2.5cm}p{2.8cm}}
+\toprule
+\textbf{Component} & \textbf{E1 Baseline} & \textbf{NEURALIS (E8 / E9)} \\
+\midrule
+Conv Branches & $k \in \{15,31,63\}$ / SepConv & Multi-scale $k \in \{3,7,15\}$, $C=120$ \\
+Attention & SE ($r=8$) & ECA ($k_{\text{eca}}=3$) \\
+Pooling & GAP + GMP / Flatten & Mean + Log-Variance (240-d) \\
+Single Params & 332,426 (PN) / 291,849 (BCI) & 142,616 (PN) / 100,359 (BCI) \\
+Band-Pass Filter & Legacy / 7--30 Hz & 4th-order Butterworth 8--30 Hz \\
+Alignment & None & Unsupervised EA $\bar{R}_s^{-1/2}$ (LOSO) \\
+Train Augmentation & None & 560-pt crop, noise, scale, shift \\
+Optimizer & AdamW ($5\times 10^{-4}$) & AdamW ($10^{-3}$), WD $10^{-3}$, LS $0.05$ \\
+Model Selection & Validation only & Validation Balanced Acc only \\
+Ensemble & None & 5-seed Soft-Vote (`E9`) \\
+\bottomrule
+\end{tabular}
+\end{table}

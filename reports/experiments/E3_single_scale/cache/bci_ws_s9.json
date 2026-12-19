@@ -1,0 +1,114 @@
+{
+  "subject": 9,
+  "seed": 42,
+  "params": 91556,
+  "epochs_run": 9,
+  "train_time_s": 3.262,
+  "val_metrics": {
+    "accuracy": 25.0,
+    "balanced_accuracy": 25.0,
+    "macro_f1": 10.0,
+    "weighted_f1": 10.000000000000002,
+    "precision_macro": 6.25,
+    "recall_macro": 25.0,
+    "cohen_kappa": 0.0,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        12
+      ],
+      [
+        0,
+        0,
+        0,
+        12
+      ],
+      [
+        0,
+        0,
+        0,
+        12
+      ],
+      [
+        0,
+        0,
+        0,
+        12
+      ]
+    ],
+    "support": 48
+  },
+  "test_metrics": {
+    "accuracy": 25.0,
+    "balanced_accuracy": 25.0,
+    "macro_f1": 10.0,
+    "weighted_f1": 10.000000000000002,
+    "precision_macro": 6.25,
+    "recall_macro": 25.0,
+    "cohen_kappa": 0.0,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        12
+      ],
+      [
+        0,
+        0,
+        0,
+        12
+      ],
+      [
+        0,
+        0,
+        0,
+        12
+      ],
+      [
+        0,
+        0,
+        0,
+        12
+      ]
+    ],
+    "support": 48
+  },
+  "history": {
+    "train_loss": [
+      1.47629,
+      1.08836,
+      0.92084,
+      0.82782,
+      0.74509,
+      0.64763,
+      0.55793,
+      0.4798,
+      0.44268
+    ],
+    "val_loss": [
+      1.436,
+      1.67499,
+      1.82737,
+      2.01021,
+      2.03937,
+      2.11266,
+      2.06677,
+      2.22308,
+      2.18748
+    ],
+    "val_bal_acc": [
+      25.0,
+      25.0,
+      25.0,
+      25.0,
+      25.0,
+      25.0,
+      25.0,
+      25.0,
+      25.0
+    ]
+  }
+}

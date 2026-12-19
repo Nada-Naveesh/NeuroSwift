@@ -85,6 +85,52 @@ class BCIIV2aProcessor:
         std = np.std(X, axis=-1, keepdims=True) + 1e-8
         return (X - mean) / std
 
+    @staticmethod
+    def compute_alignment_matrix(X_subject, reg=1e-6):
+        """
+        Compute Euclidean Alignment (EA) inverse square-root covariance matrix
+        R^{-1/2} for a subject's EEG trials (He & Wu, IEEE TBME 2020).
+        Input X_subject: (n_trials, n_channels, n_samples), labels never used.
+        """
+        X_arr = np.asarray(X_subject, dtype=np.float64)
+        n_trials, n_ch, n_samples = X_arr.shape
+        if n_trials == 0:
+            return np.eye(n_ch, dtype=np.float64)
+        # Sample covariance per trial: (C, T) @ (T, C) / T
+        covs = np.einsum("nct,ndt->ncd", X_arr, X_arr) / float(max(n_samples, 1))
+        r_bar = np.mean(covs, axis=0)
+        # Symmetrize & add Tikhonov shrinkage for numerical stability
+        r_bar = 0.5 * (r_bar + r_bar.T) + reg * np.eye(n_ch, dtype=np.float64)
+        eigvals, eigvecs = np.linalg.eigh(r_bar)
+        eigvals = np.maximum(eigvals, reg)
+        inv_sqrt = (eigvecs * (1.0 / np.sqrt(eigvals))) @ eigvecs.T
+        return inv_sqrt.astype(np.float32)
+
+    @classmethod
+    def apply_euclidean_alignment(cls, X, subjects=None, alignment_matrices=None, reg=1e-6):
+        """
+        Apply Euclidean Alignment (R_bar^{-1/2} @ X_i) per subject without label access.
+        If alignment_matrices dict {subj_id: W} is provided, applies precomputed matrices
+        strictly (preventing any fit on held-out sets when using training reference).
+        """
+        X_arr = np.asarray(X, dtype=np.float32)
+        if subjects is None:
+            W = cls.compute_alignment_matrix(X_arr, reg=reg) if alignment_matrices is None else alignment_matrices
+            return np.einsum("cd,ndt->nct", W, X_arr).astype(np.float32)
+
+        subjects_arr = np.asarray(subjects)
+        out = np.empty_like(X_arr, dtype=np.float32)
+        for subj in np.unique(subjects_arr):
+            mask = subjects_arr == subj
+            if alignment_matrices is not None and subj in alignment_matrices:
+                W = alignment_matrices[subj]
+            elif alignment_matrices is not None and "__default__" in alignment_matrices:
+                W = alignment_matrices["__default__"]
+            else:
+                W = cls.compute_alignment_matrix(X_arr[mask], reg=reg)
+            out[mask] = np.einsum("cd,ndt->nct", W, X_arr[mask]).astype(np.float32)
+        return out
+
     def extract_trials(self, data, session_type='T'):
         """
         Extract trials from loaded .mat data.

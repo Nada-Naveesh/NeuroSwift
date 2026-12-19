@@ -1,0 +1,19 @@
+\begin{table}[!t]
+\centering
+\caption{BCI IV 2a Within-Subject Chronological Run-6 Hold-Out Progression}
+\label{tab:bci_ws}
+\begin{tabular}{llccc}
+\toprule
+\textbf{Exp} & \textbf{Configuration} & \textbf{Test Acc (\%)} & \textbf{Macro F1 (\%)} & \textbf{$\kappa$} \\
+\midrule
+E1 & Baseline \texttt{BCINeuroSwiftModel} & 45.83 $\pm$ 12.28 & 44.70 $\pm$ 14.04 & 0.278 $\pm$ 0.164 \\
+E3a & Single-Scale \texttt{NEURALISNet} ($k=[5]$) & 32.18 $\pm$ 10.11 & 23.72 $\pm$ 16.20 & 0.096 $\pm$ 0.135 \\
+E3 & Multi-Scale \texttt{NEURALISNet} ($k=[3,7,15]$) & 36.57 $\pm$ 13.18 & 30.69 $\pm$ 17.39 & 0.154 $\pm$ 0.176 \\
+E4a & Multi-Scale + SE Attention & 40.28 $\pm$ 15.38 & 34.49 $\pm$ 21.38 & 0.204 $\pm$ 0.205 \\
+E4 & Multi-Scale + ECA Attention & 38.66 $\pm$ 14.17 & 31.89 $\pm$ 20.27 & 0.182 $\pm$ 0.189 \\
+E5 & E4 + Temporal Attention (Rejected) & 30.09 $\pm$ 9.94 & 18.33 $\pm$ 15.44 & 0.068 $\pm$ 0.133 \\
+E6 & E4 + Train Stochastic Crops \& Aug & 46.30 $\pm$ 15.58 & 42.75 $\pm$ 18.26 & 0.284 $\pm$ 0.208 \\
+E8 & Final Within-Subject \texttt{NEURALISNet} (bs=32, 8--30 Hz) & 50.46 $\pm$ 12.36 & 46.95 $\pm$ 15.39 & 0.340 $\pm$ 0.165 \\
+\bottomrule
+\end{tabular}
+\end{table}

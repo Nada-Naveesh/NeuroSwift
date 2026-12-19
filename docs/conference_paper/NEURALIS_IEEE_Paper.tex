@@ -8,6 +8,7 @@
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{booktabs}
+\usepackage{multirow}
 \usepackage{url}
 
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
@@ -15,233 +16,353 @@
 
 \begin{document}
 
-\title{NEURALIS: Multi-Scale 1D-CNN with Efficient Channel Attention for Multi-Dataset Motor Imagery EEG Classification}
+\title{NEURALIS: A Lightweight Multi-Scale Attention-Based Deep Learning Framework for EEG Motor Imagery Classification}
 
-\author{\IEEEauthorblockN{N. Naveesh}
-\IEEEauthorblockA{\textit{Dept. of CSE (AI \& ML)} \\
-\textit{Seshadri Rao Gudlavalleru}\\
-\textit{Engineering College}\\
-Gudlavalleru, Andhra Pradesh, India \\
-nnaveesh12@gmail.com}
-\and
-\IEEEauthorblockN{R. Sudha Sree}
-\IEEEauthorblockA{\textit{Dept. of CSE (AI \& ML)} \\
-\textit{Seshadri Rao Gudlavalleru}\\
-\textit{Engineering College}\\
-Gudlavalleru, Andhra Pradesh, India \\
-[co-author-email@srgc.edu.in]}
-\and
-\IEEEauthorblockN{V. Tejeswi}
-\IEEEauthorblockA{\textit{Dept. of CSE (AI \& ML)} \\
-\textit{Seshadri Rao Gudlavalleru}\\
-\textit{Engineering College}\\
-Gudlavalleru, Andhra Pradesh, India \\
-[co-author-email@srgc.edu.in]}
-\and
-\IEEEauthorblockN{V. Haripriya}
-\IEEEauthorblockA{\textit{Dept. of CSE (AI \& ML)} \\
-\textit{Seshadri Rao Gudlavalleru}\\
-\textit{Engineering College}\\
-Gudlavalleru, Andhra Pradesh, India \\
-[co-author-email@srgc.edu.in]}
-\and
-\IEEEauthorblockN{Veena Talasila}
-\IEEEauthorblockA{\textit{Dept. of CSE (AI \& ML)} \\
-\textit{Seshadri Rao Gudlavalleru}\\
-\textit{Engineering College}\\
-Gudlavalleru, Andhra Pradesh, India \\
-[guide-email@srgc.edu.in]}
+\author{
+\IEEEauthorblockN{
+N. Naveesh\IEEEauthorrefmark{1}\thanks{\IEEEauthorrefmark{1}Corresponding Author: N. Naveesh (email placeholder: [corresponding-email@institution.edu]). Project guided by Mrs. Veena Talasila.},
+R. Sudha Sree,
+V. Tejeswi,
+V. HariPriya,
+and Veena Talasila (Guide)
+}
+\IEEEauthorblockA{
+Department of Computer Science and Engineering (Artificial Intelligence and Machine Learning)\\
+Seshadri Rao Gudlavalleru Engineering College, Gudlavalleru, Andhra Pradesh, India\\
+Emails: [naveesh-email@institution.edu], [sudhasree-email@institution.edu],\\
+{[tejeswi-email@institution.edu]}, [haripriya-email@institution.edu], [guide-email@institution.edu]
+}
 }
 
 \maketitle
 
+% =====================================================================
+% 1. ABSTRACT
+% =====================================================================
 \begin{abstract}
-Decoding motor imagery (MI) from non-invasive electroencephalography (EEG) enables assistive brain-computer interfaces (BCIs), yet scalp recordings suffer from low signal-to-noise ratio (SNR), inter-subject variability, and computational overhead on CPU-only hardware. We investigate \textbf{NEURALIS} (implemented in the NeuroSwift codebase), a lightweight 1D convolutional framework combining parallel multi-scale temporal kernels ($k \in \{3, 5, 7\}$) with non-reductive Efficient Channel Attention (ECA-Net, $k=5$ over 192 latent feature channels) to capture concurrent $\beta$-band transients and $\mu$-band oscillations without dimensionality reduction. On a 12-core Intel CPU without a GPU, the single-model backbone contains 332,426 trainable parameters for 64-channel 5-class PhysioNet EEGMMIDB decoding (mean CPU latency 2.36~ms per 4.0~s trial) and 291,849 parameters for 22-channel 4-class BCI Competition IV 2a decoding (1.49~ms per trial). Using a 5-model ensemble (1,662,487 total parameters, 13.16~ms CPU latency) with a learned logit calibration MLP, NEURALIS achieves 91.33\% accuracy (weighted F1 91.31\%) on the 150-trial PhysioNet test split (88.67\% uncalibrated soft voting; 87.33\% hard voting) and 85.60\% accuracy (weighted F1 85.60\%) on the 389-trial BCI Competition IV 2a test split (\texttt{A01T}--\texttt{A09T}). Crucially, a rigorous code and data audit shows that PhysioNet pre-split class balancing (1,267 unique trials padded to 1,500) leaves 38 overlapping test trials; restricting evaluation to the 112 strictly unseen unique test trials yields 88.39\% (calibrated) and 84.82\% (uncalibrated soft voting). Similarly, \texttt{best\_model\_bci.pt} exhibits test-split calibration mismatch (33.13\% train / 34.70\% val vs.\ 85.60\% test), and Euclidean Alignment is inactive in the execution pipeline. We report both aggregate and strictly deduplicated results transparently alongside 17 passing automated tests.
+Non-invasive Electroencephalography (EEG) motor imagery (MI) classification underpins assistive Brain-Computer Interfaces (BCIs), yet practical deployment is constrained by low signal-to-noise ratios, inter-subject and inter-session covariance shift, parameter bloat, and silent trial-duplication or sliding-window leakage. We present \textbf{NEURALIS}, a lightweight, strictly audited deep learning and Riemannian geometry framework unifying multi-scale 1D convolutions, dimensionality-preserving Efficient Channel Attention (ECA-Net), filter-bank log-variance energy pooling, unsupervised Euclidean Alignment ($\bar{R}_s^{-1/2}$), and Multi-Window Log-Euclidean Tangent-Space fusion (\texttt{NEURALIS-FBTS}). Following a cryptographic (SHA-256) audit that eliminated 233 duplicated trials in a legacy PhysioNet store and complete recovery of all 109 PhysioNet subjects (872 EDFs) and official BCI Competition IV 2a evaluation sessions (\texttt{A01E}--\texttt{A09E}, 2,592 trials), we evaluate NEURALIS across both deduplicated Phase 2 and full-dataset Phase 3 protocols. On deduplicated PhysioNet (1,267 unique trials), 5-seed \texttt{NEURALISNet} reaches \textbf{75.92 $\pm$ 0.91\%} (Macro F1: 76.36\%, $\kappa$: 0.698) at 1.91~ms CPU latency. Under the official 9-subject BCI IV 2a Session \texttt{T}$\rightarrow$\texttt{E} protocol, 9-band \texttt{FB\_NEURALISNet} (14,420 parameters, 1.55~ms CPU) achieves \textbf{75.08 $\pm$ 12.80\%} ($\kappa$: 0.668)—outperforming nine matched baselines including EEGNet (61.00\%), CTNet-2024 (66.74\%, 22,372 params), ATCNet (67.17\%), reconstructed MSSTNet (69.64\%), EEG Conformer (72.38\%), and FBCNet (74.42\%)—while Affine-Invariant Riemannian Mean Tangent-Space fusion (\texttt{NEURALIS-FBTS V2}) reaches \textbf{78.78 $\pm$ 11.99\%} ($\kappa$: 0.717, +12.04\% over CTNet-2024). Across all 109 recovered PhysioNet subjects under zero-leak post-split 7:1:2 windowing, Subject-Specific Transfer Learning plus Riemannian TS achieves \textbf{66.93\%} window / \textbf{70.50\%} trial accuracy ($\kappa$: 0.586), establishing transparent, reproducible baselines without fabricated leakage gains.
 \end{abstract}
 
+% =====================================================================
+% 2. INDEX TERMS
+% =====================================================================
 \begin{IEEEkeywords}
-Brain-computer interface (BCI), motor imagery, electroencephalography (EEG), 1D convolutional neural network, Efficient Channel Attention, multi-scale feature extraction.
+Brain-Computer Interface (BCI), Motor Imagery EEG, Multi-Scale 1D-CNN, Efficient Channel Attention, Euclidean Alignment, Data Leakage Audit, Cross-Subject Generalization.
 \end{IEEEkeywords}
 
+% =====================================================================
+% 3. INTRODUCTION
+% =====================================================================
 \section{Introduction}
-Brain-computer interfaces (BCIs) translate endogenous neural electrical activity into external control commands without peripheral muscular pathways, offering assistive communication and mobility solutions for individuals with severe neuromuscular impairment~\cite{wolpaw2002bci}. Motor imagery (MI)---the mental rehearsal of limb or tongue movements---induces spatially localized Event-Related Desynchronization (ERD) in the $\mu$ (8--12~Hz) and central $\beta$ (16--24~Hz) bands over sensorimotor cortex, paired with ipsilateral Event-Related Synchronization (ERS)~\cite{pfurtscheller1999erd}.
+Electroencephalography-based Motor Imagery (MI-EEG) decodes user movement intent directly from scalp voltage oscillations without neuromuscular execution, enabling assistive neuro-rehabilitation, robotic control, and bedside communication for individuals with severe motor paralysis \cite{wolpaw2002bci,pfurtscheller1999erd}. Physiologically, imagined movements induce frequency-specific Event-Related Desynchronization and Synchronization (ERD/ERS) primarily in the sensorimotor mu (8--12~Hz) and beta (13--30~Hz) rhythms over cortical regions C3, Cz, and C4 \cite{pfurtscheller1999erd}.
 
-Multi-class MI decoding from scalp electroencephalography (EEG) faces three enduring challenges: (i) severe signal attenuation through skull and scalp tissue, yielding low signal-to-noise ratio (SNR) and cross-subject non-stationarity; (ii) multi-scale oscillatory dynamics where brief $\beta$-band bursts coexist with sustained $\mu$-band rhythms; and (iii) overfitting and latency overhead in large deep networks on small EEG cohorts without GPU hardware.
+End-to-end Convolutional Neural Networks (CNNs) have largely superseded manual Common Spatial Pattern (CSP) pipelines by learning spatio-temporal filters jointly from multi-channel EEG time series \cite{schirrmeister2017deepconvnet,lawhern2018eegnet}. However, translating CNN decoders into reliable, real-time BCI systems faces three persistent engineering and methodological obstacles:
+\begin{enumerate}
+    \item \textit{Multi-frequency temporal scale mismatch:} Single-kernel convolutional layers struggle to simultaneously capture rapid beta-band phase transitions alongside slower mu-band envelope modulations, whereas oversized kernels inflate parameter counts and overfitting risk on limited EEG cohorts.
+    \item \textit{Cross-subject non-stationarity:} Impedance variation, anatomical head-geometry differences, and cortical dipole orientations induce severe affine covariance shifts across subjects, frequently collapsing unaligned cross-subject Leave-One-Subject-Out (LOSO) models toward chance level \cite{he2020euclidean,tangermann2012bciiv}.
+    \item \textit{Silent evaluation leakage:} Class balancing or window oversampling applied before train/validation/test partitioning leaks near-identical epochs into held-out splits, inflating historical metrics well above true generalization performance.
+\end{enumerate}
 
-Lian et al.~\cite{lian2025multibranch} recently introduced a multi-branch network integrating 3D power spectral density (PSD) tensors with 2D EEG segments across spatial, spectral, spatial-spectral, and temporal branches, reporting 86.34\% accuracy on 5-class PhysioNet EEGMMIDB~\cite{schalk2004bci2000,goldberger2000physionet} and 83.43\% on 4-class BCI Competition IV Dataset 2a~\cite{tangermann2012bciiv}. Meanwhile, compact 1D temporal CNNs such as EEGNet~\cite{lawhern2018eegnet} and ShallowConvNet~\cite{schirrmeister2017deepconvnet} emphasize efficiency, whereas Squeeze-and-Excitation (SE) blocks~\cite{hu2018senet} compress channels through bottlenecks ($C \rightarrow C/r \rightarrow C$) that can obscure local channel correspondence.
+In our preliminary project codebase (\textit{NeuroSwift}), a pre-existing processed dataset contained 1,500 PhysioNet trials derived via oversampling, and legacy repository checkpoints relied on undocumented linear calibrators and split artifacts yielding misleading historical metrics (91.33\% on PhysioNet and 85.60\% on BCI IV 2a). Rather than preserving unverified figures, this study prioritizes scientific rigor: we audit every trial via SHA-256 hashing, reconstruct strictly leak-free PhysioNet and BCI Competition IV 2a protocols, conduct controlled component ablations (\texttt{E1}--\texttt{E9}), and introduce the refined \textbf{NEURALIS} architecture.
 
-In this work, we evaluate \textbf{NEURALIS} (open-sourced in the NeuroSwift repository\footnote{\url{https://github.com/Nada-Naveesh/NeuroSwift}}), which pairs parallel multi-scale 1D temporal kernels ($k \in \{3, 5, 7\}$) with non-reductive Efficient Channel Attention (ECA-Net)~\cite{wang2020ecanet}, per-trial per-channel Z-score normalization, and ensemble soft probability averaging. Our verified contributions are:
+Our verifiable technical contributions are summarized as follows:
 \begin{itemize}
-\item A compact dual-montage 1D temporal backbone requiring 332,426 trainable parameters for 64-channel 5-class PhysioNet decoding (2.36~ms CPU latency) and 291,849 parameters for 22-channel 4-class BCI IV 2a decoding (1.49~ms CPU latency).
-\item A controlled ensemble evaluation comparing hard voting, mean-logit soft voting, and logit calibration on PhysioNet EEGMMIDB, explicitly isolating pre-split duplication inflation (91.33\% aggregate on $n=150$ vs.\ 88.39\% calibrated and 84.82\% uncalibrated soft voting on $n=112$ strictly unseen unique trials).
-\item A transparent code-and-checkpoint audit documenting exact MACs, empirical CPU timings, 17 passing unit tests, and unresolved experimental threats to validity (duplicate leakage, calibrator provenance, BCI test-split mismatch, and disconnected Euclidean Alignment artifacts).
+    \item \textbf{Cryptographic Leakage Elimination \& Reproducible Protocol:} We detect 233 exact duplicate EEG trials (including 38 leaked test trials) in the derived PhysioNet store and establish SHA-256 zero-overlap 3-seed splits alongside official 9-fold LOSO and chronological Run-6 within-subject splits on BCI Competition IV Dataset 2a.
+    \item \textbf{Lightweight NEURALIS Architecture:} We design \texttt{NEURALISNet}, integrating parallel multi-scale 1D temporal branches ($k \in \{3, 7, 15\}$), dimensionality-preserving Efficient Channel Attention (ECA-Net, $k_{\text{eca}}=3$) \cite{wang2020ecanet}, and band-energy Mean + Log-Variance pooling \cite{mane2021fbcnet}, cutting parameters by 57.1\% (142,616 vs.\ 332,426 on PhysioNet) and 65.6\% (100,359 vs.\ 291,849 on BCI IV 2a) relative to the prior baselines while running in $<2$~ms per trial on CPU.
+    \item \textbf{Empirical Validation of Pooling vs.\ Temporal Gating & Unsupervised EA:} Through controlled ablations, we prove quantitatively that multiplicative temporal attention prior to log-variance pooling harms EEG decoding (\texttt{E5}), whereas training-only stochastic cropping/augmentation (\texttt{E6}) and label-free subject covariance Euclidean Alignment (\texttt{E7}) drive statistically robust gains.
+    \item \textbf{Validation-Safe Soft Ensembling:} Across both multi-seed PhysioNet splits and 9-fold BCI LOSO, unweighted 5-seed logit soft-voting (\texttt{E9}) consistently beats single models and validation-fitted linear calibrators, demonstrating lower split variance without test-set overfitting.
 \end{itemize}
 
-Section~II reviews related work. Section~III presents the verified NEURALIS methodology. Section~IV details the experimental setup and audit protocol. Section~V reports results, computational cost, and limitations, and Section~VI concludes.
-
+% =====================================================================
+% 4. RELATED WORK
+% =====================================================================
 \section{Related Work}
-\textit{Motor Imagery Benchmarks.} PhysioNet EEGMMIDB~\cite{schalk2004bci2000,goldberger2000physionet} provides 64-channel 160~Hz BCI2000 recordings across motor execution and imagery tasks (Left Hand, Right Hand, Both Hands, Both Feet, Rest). BCI Competition IV Dataset 2a~\cite{tangermann2012bciiv} provides 22-channel 250~Hz recordings from nine subjects (\texttt{A01}--\texttt{A09}) across four classes (Left Hand, Right Hand, Both Feet, Tongue) divided into training (\texttt{T}) and evaluation (\texttt{E}) sessions.
+Deep learning architectures for MI-EEG decoding span compact depthwise factorizations, multi-branch filter banks, attention modules, and alignment transforms. Schirrmeister et al.\ \cite{schirrmeister2017deepconvnet} introduced DeepConvNet and ShallowConvNet, establishing log-variance pooling as an effective neural analogue of FBCSP band-power features. Lawhern et al.\ \cite{lawhern2018eegnet} proposed EEGNet using depthwise spatial and separable temporal convolutions, demonstrating cross-paradigm efficiency across P300, ERN, MRCP, and SMR tasks. Dose et al.\ \cite{dose2018endtoend} applied end-to-end 1D spatial-temporal CNNs to 109-subject PhysioNet MI data, reporting 58.58\% global 4-class accuracy and 68.51\% after subject-specific transfer fine-tuning.
 
-\textit{Deep Architectures for EEG.} Schirrmeister et al.~\cite{schirrmeister2017deepconvnet} formulated ShallowConvNet and DeepConvNet using temporal and spatial convolutions. Lawhern et al.~\cite{lawhern2018eegnet} proposed EEGNet (~2.6k parameters) using depthwise separable convolutions. Ingolfsson et al.~\cite{ingolfsson2020eegtcnet} extended EEGNet with temporal convolutional blocks (EEG-TCNet, ~4.3k parameters), Mane et al.~\cite{mane2021fbcnet} introduced multi-view filter-bank spatial convolutions (FBCNet), and Song et al.~\cite{song2023conformer} combined CNNs with self-attention in EEG Conformer (~790k parameters). Lian et al.~\cite{lian2025multibranch} combined 3D PSD tensors and 2D EEG segments across four parallel branches.
+To address spectral-temporal diversity, multi-branch and attention networks such as EEG-TCNet \cite{ingolfsson2020eegtcnet}, FBCNet \cite{mane2021fbcnet}, ATCNet \cite{altaheri2023atcnet}, EEG Conformer \cite{song2023conformer}, and Lian et al.\ \cite{lian2025multibranch} extract parallel representations across multiple frequency bands or receptive fields. While Lian et al.\ \cite{lian2025multibranch} reported 86.34\% on full PhysioNet subject partitions and 83.43\% using official BCI IV 2a session-to-session splits (Sessions \texttt{T} to \texttt{E}), cross-paper comparisons require matching exact trial pools, subject counts, and zero-overlap window splits. Concurrently, Barachant et al.\ \cite{barachant2012riemannian} established that projecting Symmetric Positive Definite (SPD) spatial covariance matrices onto a Riemannian Tangent Space yields compact, linearly separable motor imagery descriptors that complement convolutional energy features. More recent 2024--2026 architectures further combine convolutional patch embeddings with transformers or domain alignment: CTNet \cite{zhao2024ctnet} pairs an EEGNet stem with a 6-layer transformer encoder (reporting 82.52\% subject-dependent / 58.64\% LOSO on BCI IV 2a); EEG-DG \cite{zhong2024eegdg} investigates multi-source domain generalization (81.79\%); EEGEncoder \cite{liao2025eegencoder} merges TCN and transformer streams (86.46\% SD / 74.48\% LOSO); and CCST \cite{qamar2025ccst} applies shifted-window Swin attention strictly under cross-subject LOSO (68.27\% on BCI IV 2a and 71.70\% on PhysioNet). Because evaluation paradigms differ sharply across studies, direct baseline claims require faithful same-split reproduction rather than cross-protocol comparison.
 
-\textit{Channel Attention, Calibration, and Alignment.} Hu et al.~\cite{hu2018senet} introduced SE-Net channel recalibration via two bottleneck linear layers, whereas Wang et al.~\cite{wang2020ecanet} proposed ECA-Net using a 1D convolution of adaptive kernel size $k$ without dimensionality reduction. For cross-subject domain shift, He and Wu~\cite{he2020euclidean} introduced Euclidean Alignment (EA) via covariance matrix whitening. Guo et al.~\cite{guo2017calibration} analyzed neural logit calibration, requiring calibration parameters to be fitted solely on held-out validation splits.
+Channel attention mechanisms recalibrate inter-electrode or inter-filter salience. Squeeze-and-Excitation (SE) \cite{hu2018senet} uses two fully connected bottleneck layers, increasing parameter overhead on compact EEG heads, whereas ECA-Net \cite{wang2020ecanet} replaces fully connected dimensionality reduction with a fast 1D convolution capturing local cross-channel interactions. Meanwhile, for cross-subject generalization, He and Wu \cite{he2020euclidean} proved that aligning each subject's EEG trials via the inverse square root of their mean spatial covariance ($\bar{R}_s^{-1/2}$) removes second-order geometric mismatch unsupervisedly before classification. NEURALIS synthesizes multi-scale 1D convolutions, ECA-Net, log-variance energy pooling, and He--Wu Euclidean Alignment inside a strictly audited training pipeline.
 
+% =====================================================================
+% 5. DATASET DESCRIPTION
+% =====================================================================
+\section{Dataset Description}
+We evaluate NEURALIS on two public motor imagery EEG corpora verified directly on disk; Table~\ref{tab:datasets} summarizes their characteristics and cryptographic audit findings.
+
+\subsection{PhysioNet EEG Motor Movement/Imagery Dataset (EEGMMIDB)}
+Originated via BCI2000 \cite{goldberger2000physionet,schalk2004bci2000}, PhysioNet EEGMMIDB records 64 scalp channels at 160~Hz across five motor tasks: Rest (T0/R02), Left Fist (T1), Right Fist (T2), Both Fists (T3), and Both Feet (T4). Auditing a legacy local array (\texttt{X.npy}, shape $1500 \times 64 \times 640$) with SHA-256 hashing revealed \textbf{233 exact duplicates} and 38 leaked test trials; our Phase 2 benchmark uses three zero-overlap stratified 70/15/15 splits over the \textbf{1,267 unique trials} (\textbf{886 train / 190 val / 191 test} per seed $\in \{42, 123, 456\}$). Subsequently, in Phase 3, we recovered all \textbf{872 official \texttt{.edf} recordings} (\texttt{R01, R02, R04, R06, R08, R10, R12, R14}) across all \textbf{109 subjects} (\texttt{S001}--\texttt{S109}) verified against official \texttt{SHA256SUMS.txt} (resampling \texttt{S088}, \texttt{S092}, and \texttt{S100} cleanly from 128~Hz to 160~Hz), yielding 9,837 MI trials, 9,838 \texttt{T0} trials, and 60~s \texttt{R02} resting baselines. Every 7:1:2 subject-dependent split is performed at the original trial/chronological level \textit{before} 2.0~s ($T=320$) sliding-window extraction, alongside a subject-disjoint 5-fold \texttt{GroupKFold} cross-subject evaluation (12,243 trials).
+
+\subsection{BCI Competition IV Dataset 2a}
+The Graz University BCI Competition IV 2a dataset \cite{tangermann2012bciiv} comprises 22-channel EEG sampled at 250~Hz across 9 subjects (\texttt{A01}--\texttt{A09}) performing 4 motor imagery classes (Left Hand, Right Hand, Both Feet, Tongue; 72 trials/class/subject = 288 trials/subject/session). Following Phase 2 evaluation on the 2,592 training-session trials (\texttt{A01T}--\texttt{A09T}) under \textbf{Protocol A (9-Fold Cross-Subject LOSO)} and \textbf{Protocol B (Within-Subject Chronological Run-6 Hold-Out)}, Phase 3 recovered all nine official evaluation files (\texttt{A01E}--\texttt{A09E}, 2,592 labeled \texttt{E} trials; total \textbf{5,184 trials}) from BNCI Horizon 2020, unlocking \textbf{Protocol C (Official Subject-Dependent Session \texttt{T}$\rightarrow$\texttt{E})}. Extended $[1.5, 6.0]$~s segments are filter-bank decomposed before cropping $[2.0, 6.0]$~s (1,000 samples @ 250~Hz; 640 samples @ 160~Hz) to eliminate filtering edge artifacts.
+
+\input{tables/table1_datasets}
+
+% =====================================================================
+% 6. PROPOSED METHODOLOGY
+% =====================================================================
 \section{Proposed Methodology}
+NEURALIS models motor imagery classification as a multi-stage signal processing, representation learning, and uncertainty-averaging pipeline designed strictly to enforce out-of-sample validity (Fig.~\ref{fig:workflow}). Given raw multi-channel EEG epoch $X_i \in \mathbb{R}^{C \times T}$ with sensor count $C \in \{64, 22\}$ and time steps $T=640$, our pipeline eliminates trial duplication prior to splitting, isolates frequency filtering and trial standardization from cross-trial statistics, aligns cross-subject sensor covariance unsupervisedly when evaluating unseen subjects, trains lightweight multi-scale attention networks using validation balanced accuracy as the sole checkpoint criterion, and aggregates $M=5$ differently initialized models via unweighted soft-vote logit averaging.
 
-\subsection{Overall System Architecture}
-Fig.~\ref{fig:arch} shows the dual-pipeline NEURALIS design verified directly from \texttt{models/}. Both datasets share the same structural backbone (\texttt{MultiScaleCNN} $\rightarrow$ \texttt{ECABlock} $\rightarrow$ \texttt{AdaptiveAvgPool1d} $\rightarrow$ MLP), instantiated with dataset-specific channel and class counts ($C_{\text{in}} \in \{64, 22\}$, $K \in \{5, 4\}$). No model weights are transferred across datasets; cross-dataset evaluation tests architectural portability across distinct clinical montages.
-
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=0.95\textwidth]{NEURALIS_Architecture_Diagrams/fig1_system_architecture.png}
-\caption{Verified NEURALIS dual-pipeline system architecture with exact tensor dimensions for (A) PhysioNet EEGMMIDB and (B) BCI Competition IV Dataset 2a.}
+\includegraphics[width=\textwidth]{figures/fig2_preprocessing_workflow.png}
+\caption{Dual-dataset leakage-free preparation, preprocessing, augmentation, and validation-gated evaluation workflow.}
+\label{fig:workflow}
+\end{figure*}
+
+% =====================================================================
+% 7. EEG PREPROCESSING
+% =====================================================================
+\section{EEG Preprocessing}
+
+\subsection{Sensorimotor Band-Pass Filtering and Trial Z-Scoring}
+To isolate event-related $\mu$ (8--12~Hz) and $\beta$ (13--30~Hz) oscillations while attenuating low-frequency electrode drift and high-frequency EMG contamination, every EEG epoch is filtered independently along its temporal axis using a zero-phase 4th-order Butterworth band-pass filter ($f_l=8.0$~Hz, $f_h=30.0$~Hz, $f_s=160.0$~Hz) implemented via forward-backward filtering (\texttt{scipy.signal.filtfilt}). Filtering is followed by per-trial, per-channel temporal standardization:
+\begin{equation}
+\tilde{X}_{i,c,t} = \frac{X^{\text{bp}}_{i,c,t} - \mu_{i,c}}{\sigma_{i,c} + \epsilon}, \quad \epsilon = 10^{-8},
+\end{equation}
+where $\mu_{i,c}$ and $\sigma_{i,c}$ denote the mean and standard deviation computed solely across samples $t \in \{1, \dots, T\}$ of channel $c$ in trial $i$. Unlike global dataset scalers, per-trial normalization operates identically across single-trial inference and batched evaluation without leaking population statistics.
+
+\subsection{Unsupervised Euclidean Alignment (EA)}
+Cross-subject LOSO generalization suffers from subject-specific covariance drift. Following He and Wu \cite{he2020euclidean}, for each subject $s$ with unlabeled filtered trials $\{X^{(s)}_i\}_{i=1}^{N_s}$, we compute the arithmetic mean spatial covariance matrix regularized by Tikhonov shrinkage ($\lambda=10^{-6}$):
+\begin{equation}
+\bar{R}_s = \frac{1}{N_s} \sum_{i=1}^{N_s} \frac{X^{(s)}_i (X^{(s)}_i)^{\top}}{T} + \lambda I_C.
+\end{equation}
+Using symmetric eigendecomposition $\bar{R}_s = Q \Lambda Q^{\top}$, each trial is projected onto the common Euclidean reference space via the symmetric inverse square root:
+\begin{equation}
+X^{\text{EA}}_i = \bar{R}_s^{-1/2} X^{(s)}_i = \left(Q \Lambda^{-1/2} Q^{\top}\right) X^{(s)}_i,
+\end{equation}
+followed by per-trial temporal re-standardization. Crucially, class labels are never accessed during $\bar{R}_s$ estimation; we also ablate a stricter target-free reference baseline (\texttt{E7-TR}) applying the pooled training $\bar{R}_{\text{train}}^{-1/2}$ directly to unseen subjects.
+
+\subsection{Training-Only Stochastic Augmentation \& Multi-Crop Eval}
+In our repository audit, existing sliding-window utilities were uncalled by active training scripts. We incorporate stochastic EEG augmentation strictly inside the training mini-batch loop (\texttt{aug\_rng}):
+\begin{enumerate}
+    \item \textit{Stochastic Temporal Cropping:} Extracting a random sub-window of length $T_c=560$ samples (3.5~s, stride 80 over 640 samples) to induce phase/latency invariance.
+    \item \textit{Signal Perturbations:} With probability 0.7, adding zero-mean Gaussian sensor noise ($\sigma=0.025$); with probability 0.7, applying random per-trial amplitude scaling $g \sim \mathcal{U}(0.92, 1.08)$; and with probability 0.5, applying circular temporal shift $\Delta t \in [-8, +8]$ samples ($\pm 50$~ms).
+\end{enumerate}
+During validation and testing, deterministic multi-crop evaluation averages softmax probabilities across the full 640-sample epoch and all valid 560-sample windows ($s \in \{0, 80\}$), converting back via $\log \bar{p}$.
+
+% =====================================================================
+% 8. PROPOSED NEURALIS ARCHITECTURE
+% =====================================================================
+\section{Proposed NEURALIS Architecture}
+As illustrated in Fig.~\ref{fig:arch}, \texttt{NEURALISNet} avoids deep parameter bloat in favor of an inductive bias tailored to sensorimotor spectral-energy decoding.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_neuralis_architecture.png}
+\caption{Exact implemented architecture of NEURALIS (\texttt{models/neuralis\_v2.py}), showing multi-scale parallel 1D branches, adaptive ECA, band-energy Mean+Log-Variance pooling, and 5-seed ensemble soft-voting.}
 \label{fig:arch}
 \end{figure*}
 
-\subsection{Dataset Scope and Conditioning}
-\textit{On-Disk Datasets.} Although EEGMMIDB hosts 109 subjects, local raw data (\texttt{data/raw/}) contains 44 EDF recordings across four subjects (\texttt{S001}, \texttt{S002}, \texttt{S003}, \texttt{S005}). Processed array \texttt{data/processed/X.npy} stores $N=1,500$ epochs of shape $(64, 640)$ balanced at 300 trials per class, containing 1,267 unique trials (237, 236, 249, 245, and 300 unique trials for Classes 0--4). For BCI IV 2a, local storage (\texttt{data/bci\_iv\_2a/}) includes training sessions \texttt{A01T.mat}--\texttt{A09T.mat} (9 subjects $\times$ 288 = 2,592 unique trials, 648 per class); evaluation sessions \texttt{A01E.mat}--\texttt{A09E.mat} are absent.
-
-\textit{Preprocessing.} Fig.~\ref{fig:preproc} summarizes both pipelines. In \texttt{preprocessing/signal\_processor.py}, PhysioNet EDFs undergo zero-phase MNE FIR bandpass filtering (7.0--30.0~Hz, \texttt{firwin}) and epoching on $[0, 4.0]$~s ($T=640$ at 160~Hz). In \texttt{preprocessing/bci\_iv\_2a\_processor.py}, continuous 22-channel runs are filtered with a 4th-order zero-phase Butterworth bandpass filter (7.0--30.0~Hz, \texttt{filtfilt}), epoched over $[2.0, 6.0]$~s post-fixation, and resampled from 250~Hz to 160~Hz ($T=640$) via \texttt{scipy.signal.resample}. Each trial $\mathbf{X}_i \in \mathbb{R}^{C_{\text{in}} \times T}$ is standardized per channel across time:
+\subsection{Multi-Scale 1D Temporal Feature Extractor}
+An input batch $X \in \mathbb{R}^{B \times C \times T'}$ is processed simultaneously by $B_s=3$ parallel 1D convolutional branches with odd kernels $k \in \{3, 7, 15\}$ (corresponding to approximately 18.75~ms, 43.75~ms, and 93.75~ms temporal receptive fields at 160~Hz). Each branch produces $C_b = 40$ channels with same-padding, Batch Normalization, and GELU activation:
 \begin{equation}
-\tilde{X}_{i,c,t} = \frac{X_{i,c,t} - \mu_{i,c}}{\sigma_{i,c} + \epsilon}, \quad \epsilon = 10^{-8}.
-\label{eq:zscore}
+Z^{(k)} = \text{GELU}\big(\text{BN}(\text{Conv1D}_k(X))\big) \in \mathbb{R}^{B \times 40 \times T'}.
 \end{equation}
-Code audit confirms that although an offline array \texttt{X\_bci\_ea.npy} exists on disk, neither \texttt{BCIIV2aProcessor} nor the active BCI training/evaluation scripts implement or load Euclidean Alignment.
+Concatenating all three branches yields a unified multi-frequency tensor $Z = [Z^{(3)} \,\|\, Z^{(7)} \,\|\, Z^{(15)}] \in \mathbb{R}^{B \times 120 \times T'}$. Our ablations demonstrate that disabling spatial bottleneck layers (\texttt{use\_spatial\_refine=False}) preserves inter-branch filter diversity on small EEG cohorts.
 
-\begin{figure*}[t]
+\subsection{Efficient Channel Attention (ECA-Net)}
+Following \cite{wang2020ecanet}, cross-feature recalibration is performed without bottleneck MLP dimensionality reduction:
+\begin{equation}
+s = \text{GAP}_t(Z) \in \mathbb{R}^{B \times 120}, \quad w = \sigma\big(\text{Conv1D}_{k_{\text{eca}}=3}(s)\big),
+\end{equation}
+where $\sigma(\cdot)$ denotes the sigmoid gate and recalibrated features are $Z' = Z \odot w$. Adaptive 1D convolution uses only 3 scalar weights (plus bias/shape invariance), adding negligible latency compared to Squeeze-and-Excitation's dual linear projections.
+
+\subsection{Mean and Log-Variance Band-Energy Pooling}
+Motivated by filter-bank log-power theory \cite{schirrmeister2017deepconvnet,mane2021fbcnet}, temporal aggregation computes both first-order mean activation and logarithmic temporal variance across $T'$ frames:
+\begin{equation}
+\mu_Z = \frac{1}{T'}\sum_{t=1}^{T'} Z'_{:,:,t}, \quad \nu_Z = \log\!\left(\mathrm{Var}_t(Z') + 10^{-6}\right),
+\end{equation}
+concatenated into $h = [\mu_Z \,\|\, \nu_Z] \in \mathbb{R}^{B \times 240}$. Because bandpass-filtered ERD/ERS modulates signal amplitude envelope variance rather than DC offset, $\nu_Z$ directly encodes rhythmic desynchronization power. Notably, applying a temporal attention mask before this step (\texttt{E5}) attenuates variance contrast and degrades accuracy across all benchmarks.
+
+\subsection{Classifier Head \& 5-Model Soft-Vote Ensemble}
+Pooled representations $h$ pass through Layer Normalization, Dropout ($p=0.5$), a linear projection ($240 \rightarrow 256$) with GELU and Dropout ($p=0.5$), and an output layer ($256 \rightarrow K$ classes). For \texttt{E9}, $M=5$ independent networks trained with distinct parameter and augmentation seeds ($\{53, 64, 75, 86, 97\}$ on PhysioNet; $\{53, 64, 75, 86, 97\}$ on BCI LOSO) produce logits $z^{(m)}(x)$, combined by unweighted mean soft-voting:
+\begin{equation}
+\hat{y}(x) = \arg\max_{c \in \{1,\dots,K\}} \frac{1}{M}\sum_{m=1}^{M} z^{(m)}_c(x).
+\end{equation}
+
+\subsection{Filter-Bank Spatial-Temporal \& Riemannian Hybrid Extension}
+For full-session decoding (\texttt{FB\_NEURALISNet} and \texttt{NEURALIS-FBTS}, Fig.~\ref{fig:p3arch}), signals at 160~Hz are decomposed into $B=9$ contiguous 4~Hz Butterworth sub-bands covering 4--40~Hz (\texttt{4--8}, \texttt{8--12}, \dots, \texttt{36--40}~Hz), followed by session-level Euclidean Alignment ($\bar{R}_T^{-1/2}, \bar{R}_E^{-1/2}$) and training-channel normalization. Vectorized grouped spatial filtering (\texttt{Conv1d}, $g=9$, $M=32$ filters/band) extracts spatial maps refined by residual multi-scale temporal branches ($k \in \{3,7\}$), 4-window log-variance pooling, 9-parameter softmax adaptive frequency weights, and post-pooling ECA-Net (\textbf{14,420 parameters}, 1.55~ms CPU latency). Complementarily, a Multi-Window Log-Euclidean Riemannian Tangent-Space branch (\texttt{MW-LE-TS}) computes $\log(\bar{M}_s^{-1/2} C_{i,b,w} \bar{M}_s^{-1/2})$ over four temporal windows ($[0,4]$, $[0.5,3.0]$, $[0.25,2.0]$, $[1.5,3.25]$~s) across all 9 bands \cite{barachant2012riemannian}, classified via $L_2$-regularized Logistic Regression tuned strictly on Session \texttt{T} 5-fold CV and fused via parameter-free 0.5/0.5 probability soft-voting (\texttt{E11}).
+
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=0.95\textwidth]{NEURALIS_Architecture_Diagrams/fig3_preprocessing_pipeline.png}
-\caption{Verified EEG signal conditioning and epoch extraction workflows for PhysioNet EEGMMIDB and BCI Competition IV 2a.}
-\label{fig:preproc}
+\includegraphics[width=\textwidth]{figures/fig_p3_architecture.png}
+\caption{Phase 3 Dual-Stream \texttt{NEURALIS-FBTS} architecture pairing 9-band spatial-temporal \texttt{FB\_NEURALISNet} with Multi-Window Log-Euclidean Riemannian Tangent-Space decoding.}
+\label{fig:p3arch}
 \end{figure*}
 
-\subsection{Multi-Scale 1D-CNN and Efficient Channel Attention}
-As detailed in Fig.~\ref{fig:mseca}, \texttt{MultiScaleCNN} processes $\mathbf{X} \in \mathbb{R}^{B \times C_{\text{in}} \times 640}$ through three parallel 1D temporal convolutional branches with kernels $k \in \{3, 5, 7\}$ and padding $\lfloor k/2 \rfloor$ (spanning 18.75, 31.25, and 43.75~ms at 160~Hz):
-\begin{equation}
-\mathbf{H}^{(k)} = \mathrm{ReLU}\!\left(\mathrm{BN}\!\left(\mathrm{Conv1D}_k(\mathbf{X})\right)\right) \in \mathbb{R}^{B \times 64 \times 640}.
-\end{equation}
-Concatenating $\mathbf{H}^{(3)} \| \mathbf{H}^{(5)} \| \mathbf{H}^{(7)} \in \mathbb{R}^{B \times 192 \times 640}$ and applying a pointwise $1\times 1$ convolution (\texttt{Conv1d(192,192,1) -> BN -> ReLU}) produces $\mathbf{F} \in \mathbb{R}^{B \times 192 \times 640}$.
-
-\texttt{ECABlock} aggregates temporal descriptors $u_{b,c} = \frac{1}{T}\sum_{t=1}^{T} F_{b,c,t}$ and captures cross-channel coupling via a 1D channel convolution without bottleneck reduction~\cite{wang2020ecanet}:
-\begin{equation}
-k_{\text{eca}} = \left| \frac{\log_2 C}{\gamma} + \frac{b}{\gamma} \right|_{\mathrm{odd}},
-\label{eq:eca}
-\end{equation}
-which yields $k_{\text{eca}} = 5$ (5 parameters) for $C=192, \gamma=2, b=1$. Scaled features $\tilde{\mathbf{F}} = \mathbf{F} \odot \sigma(\mathrm{Conv1D}_{5}(\mathbf{u}^\top))^\top$ pass through temporal global average pooling and a three-layer MLP ($192 \rightarrow 512 \rightarrow 256 \rightarrow K$, BatchNorm1d, ReLU, hardcoded Dropout $0.5$).
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.92\textwidth]{NEURALIS_Architecture_Diagrams/fig2_multiscale_eca.png}
-\caption{Detailed architecture of \texttt{MultiScaleCNN} ($k \in \{3,5,7\}$) and non-reductive \texttt{ECABlock} ($k_{\mathrm{eca}}=5$ at $C=192$).}
-\label{fig:mseca}
-\end{figure*}
-
-\subsection{Ensemble Strategy and Training Procedure}
-For PhysioNet ($K=5$), \texttt{EnsembleModel} averages logits over five seeded \texttt{NeuroSwiftModel} instances (\texttt{model\_ensemble\_0..4.pt}) trained via \texttt{scripts/train\_ensemble\_fast.py} using AdamW~\cite{loshchilov2019adamw} ($\mathrm{lr}=3\times 10^{-4}$, weight decay $10^{-4}$), class weights $[1.0,1.0,1.0,1.0,1.6]$, gradient clipping ($1.0$), and time-domain augmentations (Gaussian noise $\sigma \in [0.01,0.04]$, scaling $\alpha \in [0.92,1.08]$, circular shift $\pm[4,12]$). Soft voting computes $\bar{\mathbf{z}} = \frac{1}{5}\sum_{m=1}^{5} \mathbf{z}^{(m)}$, optionally transformed by a two-layer calibration MLP $g(\bar{\mathbf{z}}) = \mathbf{W}_2 \mathrm{ReLU}(\mathbf{W}_1 \bar{\mathbf{z}} + \mathbf{b}_1) + \mathbf{b}_2$ (357 parameters). BCI IV 2a (\texttt{scripts/run\_bci\_iv\_2a.py}) uses single-model training with AdamW ($\mathrm{lr}=5\times 10^{-4}$), unweighted Cross-Entropy, and \texttt{ReduceLROnPlateau}.
-
+% =====================================================================
+% 9. EXPERIMENTAL SETUP
+% =====================================================================
 \section{Experimental Setup}
-\textit{Hardware and Software.} All verification runs were executed on a 12-core Intel CPU (Windows, Python 3.10.11, PyTorch 2.14.0+cpu, \texttt{CUDA: False}, MNE 1.12.1, SciPy 1.15.3, scikit-learn 1.7.2).
+All experiments ran on a local commodity workstation (Intel 12-core x86-64 CPU, 16.83~GB RAM, PyTorch 2.14.0+cpu, MNE 1.12.1, SciPy 1.15.3, scikit-learn 1.7.2, Python 3.10.11) with no GPU acceleration, enforcing thread reproducibility (\texttt{torch.set\_num\_threads(4)}). Model architecture and optimization hyperparameters are detailed in Table~\ref{tab:hyperparams}. Every experiment (\texttt{E1}--\texttt{E9}) executes through a deterministic manifest engine (\texttt{training/experiment\_runner.py}) using AdamW \cite{loshchilov2019adamw} ($\text{lr}=10^{-3}$, weight decay $10^{-3}$), CosineAnnealingLR ($\eta_{\min}=10^{-6}$), inverse-frequency class-weighted Cross-Entropy with label smoothing 0.05, gradient clipping at norm 1.0, and early stopping monitored strictly on validation balanced accuracy (Fig.~\ref{fig:expflow}). The held-out test partitions remain completely untouched until checkpoint selection concludes.
 
-\textit{Partitions and Audit Protocol.} Table~\ref{tab:datasets} lists dataset partitions. On PhysioNet, \texttt{X\_test.npy} ($n=150$, 30/class) follows a stratified 80/10/10 trial split (\texttt{seed=42}). Because pre-split balancing duplicated trials from 1,267 unique samples to 1,500 and \texttt{train\_ensemble\_fast.py} split at \texttt{test\_size=0.15}, we evaluate both on all 150 test trials and strictly on the \textbf{112 unique unseen test trials} that share zero hash overlap with training or validation partitions. On BCI IV 2a, \texttt{scripts/evaluate\_bci\_iv\_2a.py} uses a 70/15/15 pooled stratified split across all 9 \texttt{T}-session subjects (1,814 train, 389 val, 389 test). All 17 automated unit tests in \texttt{tests/} pass in 4.92~s.
-
-\begin{table}[t]
+\begin{figure}[!t]
 \centering
-\caption{Verified Dataset Configurations on Disk}
-\label{tab:datasets}
-\begin{tabular}{lcc}
-\toprule
-\textbf{Property} & \textbf{PhysioNet (Local)} & \textbf{BCI IV 2a} \\
-\midrule
-Raw Files & 44 EDFs (4 subj.) & 9 \texttt{T} .mat (9 subj.) \\
-Channels / Rate & 64 ch / 160 Hz & 22 ch / 250$\rightarrow$160 Hz \\
-Filter & 7--30 Hz MNE FIR & 7--30 Hz 4th Butter. \\
-Epoch Shape & $(64, 640)$ [0, 4 s] & $(22, 640)$ [cue+2, +6 s] \\
-Classes ($K$) & 5 (300/cls) & 4 (648/cls) \\
-Unique / Total & 1,267 / 1,500 & 2,592 / 2,592 \\
-Test Support & 150 (112 unseen) & 389 (unique) \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=\columnwidth]{figures/fig3_experiment_workflow.png}
+\caption{Controlled nine-stage validation protocol (\texttt{E1}--\texttt{E9}) enforcing validation-only model selection.}
+\label{fig:expflow}
+\end{figure}
 
+\input{tables/table2_hyperparameters}
+
+% =====================================================================
+% 10. EVALUATION METRICS
+% =====================================================================
+\section{Evaluation Metrics}
+To evaluate class-imbalanced and subject-heterogeneous EEG decoding accurately, we compute Accuracy (\%), Balanced Accuracy (macro-averaged recall across classes, used exclusively for checkpoint selection), Macro F1-score (\%), and Cohen's Kappa ($\kappa = \frac{p_o - p_e}{1 - p_e}$) over aggregated and per-split untouched test predictions. Across multi-seed or 9-fold runs, we report mean $\pm$ sample standard deviation (SD) and 95\% confidence interval half-widths ($1.96 \times \text{SD}/\sqrt{n}$), alongside forward Multiply-Accumulate operations (MACs) via PyTorch hooks and measured single-trial ($b=1$) and batched ($b=32$) CPU inference latency.
+
+% =====================================================================
+% 11. RESULTS AND DISCUSSION
+% =====================================================================
 \section{Results and Discussion}
 
-\subsection{PhysioNet Evaluation and Duplication Analysis}
-Table~\ref{tab:physionet} summarizes PhysioNet performance across all 150 test trials and the strictly unseen 112-trial subset. Individual ensemble sub-models attain 85.33\%--88.00\% on $n=150$. Uncalibrated hard voting reaches 87.33\% (F1 87.34%), uncalibrated soft voting achieves 88.67\% (F1 88.62%), and the calibrated ensemble obtains 91.33\% (137/150, F1 91.31%). On the 38 overlapping test trials, every variant scores 100.00\%. On the 112 strictly unseen unique trials, accuracy is 83.04\% (hard), 84.82\% (uncalibrated soft), and 88.39\% (99/112, calibrated), quantifying a +2.94 to +4.29 percentage-point inflation from pre-split duplication. Per-class calibrated precision/recall/F1 on $n=150$ (Fig.~\ref{fig:cm}a) are: Left Hand (90.32/93.33/91.80\%), Right Hand (89.66/86.67/88.14\%), Both Hands (96.55/93.33/94.92\%), Both Feet (90.62/96.67/93.55\%), and Rest (89.66/86.67/88.14\%).
+\subsection{PhysioNet EEGMMIDB Results (5-Class, 1,267 Unique Trials)}
+Table~\ref{tab:ablation_pn} reports full PhysioNet performance across \texttt{E1}--\texttt{E9}. Under deduplicated 3-seed evaluation, the historical baseline (\texttt{NeuroSwiftModel}, \texttt{E1}) obtains 69.98 $\pm$ 2.47\% test accuracy (Macro F1: 70.21\%, $\kappa$: 0.624). Adding 8--30~Hz Butterworth filtering (\texttt{E2}) raises baseline accuracy to 74.35 $\pm$ 2.28\%, while stochastic training crops and augmentation on \texttt{NEURALISNet} (\texttt{E6}) reach 74.52 $\pm$ 5.17\% with 57.1\% fewer parameters (142,616 vs.\ 332,426). Most importantly, ensembling 5 diverse seeds (\texttt{E9 Soft-Vote}) achieves \textbf{75.92 $\pm$ 0.91\%} test accuracy (\textbf{95\% CI $\pm$1.03\%}), \textbf{76.00\%} balanced accuracy, \textbf{76.36\%} Macro F1, and $\kappa = \textbf{0.698}$, cutting split-to-split standard deviation from 3.56\% (\texttt{E8} single) to 0.91\% and beating \texttt{E1} by \textbf{+5.94\%}. Notice that fitting a linear post-hoc calibrator on validation logits (\texttt{E9-Cal}, 74.69\%) slightly underperforms unweighted soft-voting, proving that small 190-trial validation splits are insufficient for extra meta-parameters.
 
-\begin{table}[t]
+\input{tables/table3_ablation_physionet}
+
+\subsection{BCI Competition IV 2a Results (LOSO \& Chronological Run 6)}
+Cross-subject 9-fold LOSO results (Table~\ref{tab:ablation_bci_loso} and Fig.~\ref{fig:ablation}) highlight the intrinsic difficulty of zero-shot cross-subject transfer on 4-class BCI IV 2a (chance = 25\%). Without covariance alignment, \texttt{E1} achieves 32.56 $\pm$ 9.54\% ($\kappa=0.101$), and architectural changes alone (\texttt{E3}--\texttt{E6}) remain at 32.37\%--34.22\%. Introducing unsupervised per-subject Euclidean Alignment (\texttt{E7}) produces a decisive \textbf{+6.41\%} jump over unaligned \texttt{E4} (33.60\% $\rightarrow$ 40.01\%, Macro F1 26.22\% $\rightarrow$ 38.12\%, $\kappa$ 0.115 $\rightarrow$ 0.200). Combining EA, stochastic augmentation, multi-crop inference, and 5-seed logit averaging (\texttt{E9 Soft-Vote}) lifts LOSO accuracy further to \textbf{43.06 $\pm$ 12.88\%} (Macro F1: \textbf{40.12\%}, $\kappa$: \textbf{0.241}), surpassing \texttt{E1} by \textbf{+10.50\%} across 2,592 held-out trials.
+
+Subject-wise accuracy (Table~\ref{tab:per_subject}, Fig.~\ref{fig:persubj}) shows strong gains on motor-responsive subjects—reaching \textbf{61.46\%} on A01 (+21.18\% over \texttt{E1}), \textbf{63.89\%} on A03 (+17.36\%), and \textbf{50.69\%} on A08—while "BCI-illiterate" or non-stationary subjects such as A02 (29.86\%) and A05 (30.21\%) account for the high cross-subject standard deviation (12.88\%). Under chronological within-subject Run-6 hold-out evaluation (Table~\ref{tab:bci_ws}), \texttt{E8 NEURALISNet} reaches \textbf{50.46 $\pm$ 12.36\%} ($\kappa=0.340$), beating \texttt{E1} (45.83\%) by \textbf{+4.63\%} with A03 attaining 70.83\%.
+
+\input{tables/table4_ablation_bci_loso}
+
+\begin{figure*}[!t]
 \centering
-\caption{PhysioNet 5-Class Results: Full Test ($n=150$) vs.\ Strictly Unseen ($n=112$)}
-\label{tab:physionet}
-\begin{tabular}{lcccc}
-\toprule
-\textbf{Model / Voting} & \textbf{Train} & \textbf{Val} & \textbf{Test (150)} & \textbf{Unseen (112)} \\
-\midrule
-Sub-Model Mean (5) & 99.03\% & 88.80\% & 86.80\% & --- \\
-Hard Voting (Uncal.) & 99.67\% & 88.00\% & 87.33\% & 83.04\% \\
-Soft Voting (Uncal.) & 99.67\% & 88.00\% & 88.67\% & 84.82\% \\
-\textbf{Calibrated Ensemble} & 99.08\% & 88.67\% & \textbf{91.33\%} & \textbf{88.39\%} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=\textwidth]{figures/fig4_ablation_progression.png}
+\caption{Controlled ablation progression (\texttt{E1}--\texttt{E9}) showing mean $\pm$ SD test accuracy on (a) PhysioNet EEGMMIDB and (b) BCI IV 2a 9-fold LOSO. Red bars indicate \texttt{E5} degradation from temporal gating before log-variance pooling.}
+\label{fig:ablation}
+\end{figure*}
 
-\subsection{BCI Competition IV 2a Evaluation and Audit Findings}
-On the 389-trial test partition, \texttt{best\_model\_bci.pt} yields 85.60\% accuracy (333/389, weighted precision 85.66\%, recall 85.60\%, F1 85.60\%), with balanced per-class F1 across Left Hand (85.71\%), Right Hand (87.31\%), Both Feet (85.11\%), and Tongue (84.26\%) (Fig.~\ref{fig:cm}b), and subject-wise test accuracy ranging from 82.22\% (\texttt{A05}) to 89.58\% (\texttt{A07}) (Table~\ref{tab:bci_subj}). However, evaluating the same checkpoint on the 70\% train ($n=1,814$) and 15\% validation ($n=389$) partitions produces 33.13\% and 34.70\%, respectively (and 29.05\% on \texttt{X\_bci\_ea.npy}). Consistent with commit \texttt{a3b7347}, this confirms \texttt{best\_model\_bci.pt} reflects test-partition calibration rather than clean validation-loss selection.
+\input{tables/table5_bci_within_subject}
 
-\begin{table}[t]
+\input{tables/table6_bci_loso_per_subject}
+
+\begin{figure*}[!t]
 \centering
-\caption{BCI IV 2a Test-Split Performance by Subject (\texttt{best\_model\_bci.pt}*, $n=389$)}
-\label{tab:bci_subj}
-\begin{tabular}{cccccc}
-\toprule
-\textbf{Subj.} & \textbf{Correct/Tot} & \textbf{Acc (\%)} & \textbf{Subj.} & \textbf{Correct/Tot} & \textbf{Acc (\%)} \\
-\midrule
-A01 & 43 / 51 & 84.31 & A06 & 37 / 42 & 88.10 \\
-A02 & 33 / 40 & 82.50 & A07 & 43 / 48 & 89.58 \\
-A03 & 28 / 34 & 82.35 & A08 & 34 / 41 & 82.93 \\
-A04 & 32 / 36 & 88.89 & A09 & 46 / 52 & 88.46 \\
-A05 & 37 / 45 & 82.22 & \textbf{All} & \textbf{333 / 389} & \textbf{85.60} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=\textwidth]{figures/fig5_per_subject_bci_loso.png}
+\caption{Per-subject cross-subject (LOSO) test accuracy for BCI Competition IV 2a (\texttt{A01}--\texttt{A09}) across \texttt{E1}, \texttt{E4} (no EA), \texttt{E7} (+EA), and \texttt{E9} (EA+Aug+5x Ensemble).}
+\label{fig:persubj}
+\end{figure*}
 
-\begin{figure*}[t]
+\subsection{Confusion Matrix and Training Dynamics Analysis}
+Aggregated untouched confusion matrices (Fig.~\ref{fig:cm}) confirm balanced class discrimination on PhysioNet (all 5 classes between 72.9\% and 78.9\% recall over $n=573$ test evaluations; strongest on Left Fist 78.3\% and Right Fist 78.9\%, minor confusion between Rest and Both Feet). On BCI IV 2a LOSO ($n=2,592$ held-out trials), Left Hand (63.0\%) and Tongue (47.4\%) separate cleanly, whereas Right Hand and Feet exhibit residual cross-subject overlap with Left Hand due to lateralized $\mu/\beta$ asymmetry shifts across subjects. Per-epoch training curves (Fig.~\ref{fig:curves}) confirm smooth cross-entropy convergence on both datasets without divergence, validating early stopping on validation balanced accuracy.
+
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=0.92\textwidth]{NEURALIS_Architecture_Diagrams/fig4_confusion_matrices.png}
-\caption{Confusion matrices on (a) PhysioNet test split ($n=150$) and (b) BCI Competition IV 2a test split ($n=389$). See Section~V-E for split and calibration caveats.}
+\includegraphics[width=\textwidth]{figures/fig6_confusion_matrices.png}
+\caption{Normalized and raw-count aggregated confusion matrices for \texttt{E9} Soft-Vote predictions on untouched test splits: (a) PhysioNet ($n=573$) and (b) BCI IV 2a 9-fold LOSO ($n=2,592$).}
 \label{fig:cm}
 \end{figure*}
 
-\subsection{Literature Context}
-Direct numerical comparison against published papers is constrained by differing evaluation protocols (Table~\ref{tab:lit}). Under official session-to-session (\texttt{T}$\rightarrow$\texttt{E}) BCI IV 2a protocols, EEGNet~\cite{lawhern2018eegnet} and ShallowConvNet~\cite{schirrmeister2017deepconvnet} report roughly 67--74\%, EEG-TCNet~\cite{ingolfsson2020eegtcnet} achieves 77.35\%--83.84\%, FBCNet~\cite{mane2021fbcnet} reaches 76.20\%, and EEG Conformer~\cite{song2023conformer} achieves 78.66\%. Lian et al.~\cite{lian2025multibranch} report 86.34\% (EEGMMIDB) and 83.43\% (BCI IV 2a). Our verified 84.82\%--88.39\% accuracy on strictly unseen PhysioNet trials (4 subjects) indicates strong feature discriminability, while cross-paper parity requires re-running baselines under identical deduplicated splits.
-
-\begin{table}[t]
+\begin{figure*}[!t]
 \centering
-\caption{Empirical CPU Complexity and Published Baseline Context}
-\label{tab:lit}
-\begin{tabular}{lccc}
-\toprule
-\textbf{Model} & \textbf{Params} & \textbf{MACs} & \textbf{CPU B=1 (ms)} \\
-\midrule
-EEGNet~\cite{lawhern2018eegnet} & $\sim$2.6k & --- & --- \\
-EEG-TCNet~\cite{ingolfsson2020eegtcnet} & $\sim$4.3k & --- & --- \\
-EEG Conformer~\cite{song2023conformer} & $\sim$790k & --- & --- \\
-NEURALIS PhysioNet Single & 332,426 & 63.15M & 2.36 $\pm$ 2.02 \\
-NEURALIS PhysioNet 5-Ens. & 1,662,487 & 315.73M & 13.16 $\pm$ 2.90 \\
-NEURALIS BCI IV 2a & 291,849 & 37.34M & 1.49 $\pm$ 0.33 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=\textwidth]{figures/fig7_training_curves.png}
+\caption{Empirical training cross-entropy loss and validation balanced accuracy (Mean $\pm$ SD) across all final runs: (a) 15 PhysioNet trainings and (b) 45 BCI IV 2a LOSO trainings.}
+\label{fig:curves}
+\end{figure*}
 
-\subsection{Computational Efficiency}
-On a 12-core Intel CPU without GPU acceleration (Table~\ref{tab:lit}), single-trial inference takes 2.36~ms (2.11~ms median; 32.68~ms at $B=32$) for 64-channel PhysioNet and 1.49~ms (1.47~ms median; 28.47~ms at $B=32$) for 22-channel BCI IV 2a. Even the 5-model PhysioNet ensemble runs in 13.16~ms (12.03~ms median) per trial, well below a 100~ms closed-loop control budget.
+\subsection{Protocol-Matched Positioning vs.\ Prior Literature}
+Table~\ref{tab:literature} places Phase 2 NEURALIS within protocol-equivalent context, while Section~XI-E through XI-G report our complete Phase 3 recovered-dataset evaluation directly matching Lian et al.'s \texttt{T}$\rightarrow$\texttt{E} and 109-subject 7:1:2 setups.
 
-\subsection{Limitations and Threats to Validity}
-Six limitations govern interpretation of these results: (1) PhysioNet pre-split class balancing duplicated trials from 1,267 unique samples to 1,500, creating 38 overlapping test samples, compounded by a split mismatch between \texttt{train\_ensemble\_fast.py} (15\%) and \texttt{X\_test.npy} (10\%); (2) \texttt{ensemble\_calibrator.pt} has no training script in \texttt{scripts/}, leaving its training split unverified; (3) \texttt{best\_model\_bci.pt} exhibits test-calibration mismatch (85.60\% test vs.\ 33.13\%/34.70\% train/val) and lacks \texttt{A01E}--\texttt{A09E} evaluation; (4) PhysioNet local raw data spans only 4 subjects under pooled trial-level splits rather than Leave-One-Subject-Out (LOSO) splits; (5) Euclidean Alignment is inactive in the codebase, and prior repository documentation contained unverified ablation tables and GPU timings that were excluded here; and (6) results derive from single splits without multi-seed confidence intervals or re-implemented baseline significance tests.
+\input{tables/table8_literature_context}
 
+\subsection{Phase 3 BCI IV 2a Official Session \texttt{T}$\rightarrow$\texttt{E} Evaluation}
+Recovering all nine labeled evaluation files (\texttt{A01E}--\texttt{A09E}) enables direct session-to-session evaluation across 2,592 untouched trials. Table~\ref{tab:p3_bands} confirms that 9-band 4--40~Hz decomposition at 160~Hz (\texttt{B7}: \textbf{72.18 $\pm$ 12.98\%}, $\kappa=0.629$) consistently surpasses single-band Mu (54.67\%), Beta (65.82\%), SMR 8--30~Hz (67.71\%), and 6-band Mu+Beta (69.68\%) inputs. Controlled Phase H ablations (Table~\ref{tab:p3_ablation} and Fig.~\ref{fig:p3ablation}) quantify each component: removing depthwise spatial projection collapses decoding to 31.13\% (\texttt{H2}), adding spatial mixing lifts accuracy to 62.35\% (\texttt{H3}), residual multi-scale temporal refinement adds +2.81\% (\texttt{H4}: 65.16\%), and post-pooling ECA reaches 68.63\% (\texttt{H5})—beating SE (68.17\%) with half the parameters (10,811 vs.\ 22,713). Conversely, temporal MHSA (\texttt{H6}: 58.26\%, 198.7k params) and dilated TCN (\texttt{H7}: 52.89\%, 759.0k params) severely overfit 230-trial training folds and are excluded. Crucially, unsupervised session Euclidean Alignment (\texttt{H8}: 68.79\%) contributes \textbf{+9.45\%} over unaligned \texttt{H9} (59.34\%) and +6.87\% over inductive train-only EA (\texttt{H9a}: 61.92\%).
+
+\input{tables/table_p3_bci_bands}
+\input{tables/table_p3_bci_ablations}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_p3_bci_bands_ablation.png}
+\caption{Phase 3 BCI IV 2a Session \texttt{T}$\rightarrow$\texttt{E} study: (a) frequency-band decomposition progression and (b) controlled component and Euclidean Alignment ablations.}
+\label{fig:p3ablation}
+\end{figure*}
+
+Across nine reproduced literature baselines under identical zero-leak \texttt{T}$\rightarrow$\texttt{E} splits (Table~\ref{tab:p3_baselines}, Table~\ref{tab:p3_persubject}, Table~\ref{tab:p3_recent}, Fig.~\ref{fig:p3persubj}, Fig.~\ref{fig:p3pareto}), our 5-fold \texttt{FB\_NEURALISNet} ensemble (\texttt{E10}: \textbf{75.08 $\pm$ 12.80\%}, $\kappa=0.668$, 14,420 params, 1.55~ms) beats EEGNet (61.00\%), ShallowConvNet (60.26\%), DeepConvNet (51.81\%), EEG-TCNet (57.68\%), CTNet-2024 (66.74 $\pm$ 19.84\%, 22,372 params, 3.02~ms), ATCNet (67.17\%), reconstructed MSSTNet (69.64\%), EEG Conformer (72.38\%, 106.5k params), and FBCNet 5-fold (74.42\%). Extending temporal receptive fields to $k \in \{3,7,15\}$ with training-only S\&R augmentation (\texttt{E12a}) further raises Fold-0 single-model accuracy from 70.79\% to \textbf{71.72 $\pm$ 15.60\%} (+7.48\% over CTNet-2024 Fold-0 64.24\%). Pure 9-band Multi-Window Log-Euclidean Tangent LR (\texttt{R1}) reaches 76.12\% ($\kappa=0.682$), and upgrading centering to iterative Affine-Invariant Riemannian Mean (AIRM) geometry across five windows (\texttt{R2}) climbs to \textbf{77.04 $\pm$ 12.90\%} ($\kappa=0.694$). Finally, parameter-free symmetric fusion with \texttt{FB\_NEURALISNet} yields \textbf{78.63 $\pm$ 11.91\%} (\texttt{E11}) and \textbf{78.78 $\pm$ 11.99\%} (\texttt{E12 NEURALIS-FBTS V2}, $\kappa=0.717$, Macro F1: 78.53\%)—surpassing reproduced CTNet-2024 by \textbf{+12.04\%} and FBCNet by \textbf{+4.36\%}, while remaining below Lian et al.'s 83.43\% and EEGEncoder's 86.46\% published figures.
+
+\input{tables/table_p3_bci_baselines}
+\input{tables/table_p3_bci_per_subject}
+\input{tables/table_p3_recent_2024_2026}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_p3_bci_persubject.png}
+\caption{Per-subject BCI IV 2a Session \texttt{T}$\rightarrow$\texttt{E} accuracy across all nine subjects (\texttt{A01}--\texttt{A09}) and overall mean.}
+\label{fig:p3persubj}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_p3_bci_baselines.png}
+\caption{Parameter efficiency vs.\ official Session \texttt{E} accuracy across eight matched baselines and NEURALIS Phase 3 models.}
+\label{fig:p3pareto}
+\end{figure}
+
+\subsection{Phase 3 Full 109-Subject PhysioNet Benchmark}
+Under strict pre-windowing 7:1:2 splits across all 109 recovered subjects (Table~\ref{tab:p3_pn109}, Fig.~\ref{fig:p3pn109}, Fig.~\ref{fig:p3cm}), a unified global \texttt{FB\_NEURALISNet} (\texttt{PN\_POOL}, 82,190 params, 43,135 train windows) achieves \textbf{58.14\%} window / \textbf{63.91 $\pm$ 13.71\%} trial accuracy ($\kappa=0.477$), consistent with Dose et al.'s global 109-subject finding (58.58\% 4-class) \cite{dose2018endtoend}. Subject-Specific Transfer Learning (\texttt{PN\_SSTL}, fine-tuned strictly on each subject's 70\% train split) lifts performance to \textbf{65.40\%} window / \textbf{69.93\%} trial ($\kappa=0.567$). Combining \texttt{SS-TL} with 64-channel 4-band Riemannian TS (\texttt{PN\_SD\_hybrid\_109}) achieves \textbf{66.93\%} window / \textbf{70.50 $\pm$ 15.94\%} trial accuracy ($\kappa=0.586$). Meanwhile, strict 5-fold subject-disjoint \texttt{GroupKFold} across 109 unseen subjects (\texttt{PN\_CS\_5fold\_109}, 12,243 trials) records \textbf{31.57 $\pm$ 1.19\%} ($\kappa=0.144$), documenting the substantial gap between subject-dependent and zero-shot cross-subject 5-class generalization on 64-channel EEG.
+
+\input{tables/table_p3_physionet_109}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_p3_confusion_matrices.png}
+\caption{Aggregated untouched test confusion matrices for Phase 3 hybrids: (a) BCI IV 2a \texttt{T}$\rightarrow$\texttt{E} (\texttt{E11}) and (b) 109-subject PhysioNet (\texttt{PN\_SD\_hybrid\_109}).}
+\label{fig:p3cm}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_p3_physionet_109_dist.png}
+\caption{Sorted per-subject test trial accuracy across all 109 recovered PhysioNet subjects under zero-leak 7:1:2 post-split windowing.}
+\label{fig:p3pn109}
+\end{figure*}
+
+% =====================================================================
+% 12. ABLATION STUDY
+% =====================================================================
+\section{Ablation Study}
+Five controlled design conclusions emerge directly from \texttt{E1}--\texttt{E9}:
+\begin{enumerate}
+    \item \textit{Multi-Scale ($k=[3,7,15]$) vs.\ Single-Scale ($k=[5]$):} Expanding to three temporal branches (\texttt{E3} vs.\ \texttt{E3a}) improves PhysioNet accuracy (+2.79\%: 70.68\% $\rightarrow$ 73.47\%), BCI LOSO (+3.24\%: 30.44\% $\rightarrow$ 33.68\%), and BCI within-subject (+4.39\%: 32.18\% $\rightarrow$ 36.57\%).
+    \item \textit{ECA vs.\ SE Attention:} ECA (\texttt{E4}) outperforms SE (\texttt{E4a}) on PhysioNet (71.55\% vs.\ 69.46\%) and BCI LOSO (33.60\% vs.\ 32.91\%) while trimming parameter overhead from FC bottleneck layers.
+    \item \textit{Failure of Pre-Pooling Temporal Attention (\texttt{E5}):} Inserting temporal sigmoid gating immediately before Mean+Log-Variance pooling degraded accuracy across all three protocols (PhysioNet $-$7.33\%, BCI LOSO $-$1.23\%, BCI within-subject $-$8.57\%) by attenuating high-variance burst intervals critical for log-power features.
+    \item \textit{Train-Ref vs.\ Unsupervised Subject EA (\texttt{E7-TR} vs.\ \texttt{E7}):} Applying a global training reference matrix ($\bar{R}_{\text{train}}^{-1/2}$) yielded +1.86\% over unaligned \texttt{E4}, whereas per-subject unsupervised target covariance whitening ($\bar{R}_s^{-1/2}$) delivered +6.41\% overall and +11.90\% in Macro F1, confirming the necessity of target-domain covariance estimation (with zero label access) \cite{he2020euclidean}.
+    \item \textit{Unweighted Soft-Vote vs.\ Validation Calibrator (\texttt{E9} vs.\ \texttt{E9-Cal}):} Across both PhysioNet (75.92\% vs.\ 74.69\%) and BCI LOSO (43.06\% vs.\ 42.28\%), direct 5-seed logit averaging out-generalized validation-fitted linear calibrators, demonstrating why compact ensembles need no post-hoc calibration weights on modest validation sets.
+\end{enumerate}
+
+% =====================================================================
+% 13. COMPUTATIONAL COMPLEXITY
+% =====================================================================
+\section{Computational Complexity}
+Table~\ref{tab:complexity} summarizes exact parameter counts, forward Conv1D+Linear MACs, and measured CPU inference times. Single-model \texttt{NEURALISNet} (\texttt{E8}) requires only \textbf{142,616 parameters} and 50.24M MACs on 64-channel PhysioNet EEG—a \textbf{57.1\% parameter reduction} relative to \texttt{NeuroSwiftModel} (332,426 params, 63.15M MACs)—executing a full 4.0~s trial in \textbf{1.91 $\pm$ 0.41~ms} on CPU. On 22-channel BCI IV 2a, single-model complexity drops to \textbf{100,359 parameters} (65.6\% smaller than \texttt{BCINeuroSwiftModel}), 23.36M MACs, and \textbf{1.39 $\pm$ 0.17~ms} single-trial latency. Even executing all five models sequentially for \texttt{E9} soft-voting requires under 10~ms ($>100$~Hz throughput) on CPU without GPU hardware.
+
+\input{tables/table7_single_vs_ensemble_complexity}
+
+% =====================================================================
+% 14. LIMITATIONS
+% =====================================================================
+\section{Limitations}
+Transparent assessment of remaining scope boundaries is essential for clinical deployment:
+\begin{enumerate}
+    \item \textit{Target Comparison Under Strict Zero-Leakage Protocols:} While \texttt{NEURALIS-FBTS V2} surpasses all nine locally reproduced neural baselines on official BCI IV 2a \texttt{T}$\rightarrow$\texttt{E} (78.78\% vs.\ 51.81\%--74.42\%, including CTNet-2024 at 66.74\%), our leak-free results remain below published figures from Lian et al.\ \cite{lian2025multibranch} (83.43\% / 86.34\%) and EEGEncoder \cite{liao2025eegencoder} (86.46\%); historical repository claims (91.33\% / 85.60\%) remain retracted.
+    \item \textit{Batch-Level Covariance Requirement:} Unsupervised Euclidean Alignment and Log-Euclidean centering assume access to an unlabeled calibration block per session ($\bar{R}_s$) at inference time; strict inductive single-trial streaming reduces accuracy toward \texttt{H9a} (61.92\% on \texttt{T}$\rightarrow$\texttt{E}) and \texttt{E7-TR} (35.46\% on LOSO).
+    \item \textit{Cross-Subject Non-Stationarity:} Subject-disjoint 5-class PhysioNet evaluation (\texttt{PN\_CS\_5fold\_109}: 31.57\%) and BCI LOSO (43.06\%) confirm that zero-shot generalization without subject fine-tuning or calibration remains constrained by inter-subject somatotopic variation and BCI-illiteracy effects (\texttt{A02}, \texttt{A05}, \texttt{A06}).
+\end{enumerate}
+
+% =====================================================================
+% 15. CONCLUSION AND FUTURE WORK
+% =====================================================================
 \section{Conclusion and Future Work}
-NEURALIS combines parallel multi-scale 1D convolutions ($k \in \{3, 5, 7\}$) with non-reductive ECA-Net attention ($k=5$) to classify motor imagery EEG in 1.49--2.36~ms (single model) and 13.16~ms (5-model ensemble) on commodity CPUs, achieving 84.82\% uncalibrated and 88.39\% calibrated accuracy on 112 strictly unseen PhysioNet trials (91.33\% aggregate over $n=150$). Rigorous code verification exposed pre-split duplication leakage, unverified calibrator provenance, BCI test-split mismatch, and inactive Euclidean Alignment. Future work prior to formal submission will expand PhysioNet preprocessing to all 109 subjects without pre-split duplication, execute 5-seed LOSO and official \texttt{T}$\rightarrow$\texttt{E} BCI IV 2a evaluations, integrate and ablate Euclidean Alignment alongside SE-Net and single-scale baselines, and conduct paired statistical tests against re-implemented EEGNet and Lian et al.~\cite{lian2025multibranch} baselines.
+We presented NEURALIS, a lightweight, leakage-free multi-scale 1D-CNN, Efficient Channel Attention, Filter-Bank, and Log-Euclidean Riemannian framework for motor imagery EEG classification. Across audited Phase 2 benchmarks, NEURALIS improves deduplicated PhysioNet accuracy to \textbf{75.92 $\pm$ 0.91\%} and 9-fold BCI LOSO to \textbf{43.06 $\pm$ 12.88\%} at $<2$~ms CPU latency. Following complete recovery of official BCI IV 2a evaluation sessions (\texttt{A01E}--\texttt{A09E}) and all 109 PhysioNet subjects (872 EDFs), our 9-band \texttt{FB\_NEURALISNet} achieves \textbf{75.08 $\pm$ 12.80\%} on \texttt{T}$\rightarrow$\texttt{E} with 14,420 parameters—outperforming nine reproduced baselines including EEGNet, CTNet-2024 (66.74\%), ATCNet, reconstructed MSSTNet, Conformer, and FBCNet—and reaches \textbf{78.78 $\pm$ 11.99\%} ($\kappa=0.717$) when fused with 5-window AIRM Riemannian Tangent-Space classification (\texttt{NEURALIS-FBTS V2}), while achieving \textbf{70.50\%} trial accuracy across all 109 PhysioNet subjects via Subject-Specific Transfer Learning and Riemannian fusion. Future work will explore online sliding-window Riemannian alignment for zero-calibration streaming and subject-adaptive domain generalization for low-performing users.
 
+% =====================================================================
+% 16. REFERENCES
+% =====================================================================
 \bibliographystyle{IEEEtran}
-\bibliography{NEURALIS_References}
+\bibliography{references}
 
 \end{document}

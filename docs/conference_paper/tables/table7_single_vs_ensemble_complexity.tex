@@ -1,0 +1,20 @@
+\begin{table*}[!t]
+\centering
+\caption{Single-Model vs. Ensemble Trade-Offs and CPU Inference Complexity}
+\label{tab:complexity}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Model} & \textbf{Dataset} & \textbf{Params} & \textbf{MACs (M)} & \textbf{Latency b=1 (ms)} & \textbf{Latency b=32 (ms)} & \textbf{Test Acc (\%)} \\
+\midrule
+E1 Baseline & PhysioNet & 332,426 & 63.15 & 2.89 & 37.38 & 69.98 \\
+E8 Single NEURALISNet & PhysioNet & 142,616 & 50.24 & 1.91 & 36.35 & 70.51 \\
+E9 Hard-Vote (5x) & PhysioNet & 713,080 & 251.20 & 9.54 (est.) & 181.76 (est.) & 72.77 \\
+\textbf{E9 Soft-Vote (5x)} & PhysioNet & 713,080 & 251.20 & 9.54 (est.) & 181.76 (est.) & \textbf{75.92} \\
+\midrule
+E1 Baseline & BCI LOSO & 291,849 & 37.34 & 1.63 & 36.23 & 32.56 \\
+E8 Single NEURALISNet & BCI LOSO & 100,359 & 23.36 & 1.39 & 34.48 & 39.89 \\
+E9 Hard-Vote (5x) & BCI LOSO & 501,795 & 116.79 & 6.97 (est.) & 172.38 (est.) & 42.40 \\
+\textbf{E9 Soft-Vote (5x)} & BCI LOSO & 501,795 & 116.79 & 6.97 (est.) & 172.38 (est.) & \textbf{43.06} \\
+\bottomrule
+\end{tabular}
+\end{table*}

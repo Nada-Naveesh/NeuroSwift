@@ -1,0 +1,21 @@
+\begin{table*}[!t]
+\centering
+\caption{Protocol-Explicit Positioning Against Literature and Audit Baselines}
+\label{tab:literature}
+\begin{tabular}{p{2.6cm}p{3.2cm}p{3.4cm}cp{4.3cm}}
+\toprule
+\textbf{Method} & \textbf{Backbone} & \textbf{Protocol} & \textbf{Acc (\%)} & \textbf{Protocol Scope / Status} \\
+\midrule
+Dose et al. [2] & 1D-CNN + Spatial & PhysioNet (109 subj, 4-cl.) & 58.58 / 68.51 & Global 5-fold CV / subject-specific fine-tuning \\
+Lawhern et al. [1] & EEGNet & Multi-paradigm EEG & Reference & Canonical compact depthwise CNN baseline \\
+He \& Wu [10] & EA + CSP/LDA & BCI IV 2a LOSO & $\bar{R}_s^{-1/2}$ & Unsupervised covariance alignment baseline \\
+Lian et al. [4] & Multi-Branch Net & Full cohort / Session T$\rightarrow$E & 86.34 / 83.43 & Distinct split \& subject pool (non-equivalent) \\
+Legacy Audit & Prior Calibrated Repo & Leaked 1,500 / Undoc. & 91.33 / 85.60 & \textit{Invalidated} (38/150 test duplicates) \\
+\midrule
+NEURALIS E1 & Baseline NeuroSwift & PN 1,267 / BCI LOSO & 69.98 / 32.56 & Leak-free starting baseline \\
+\textbf{NEURALIS E9} & \textbf{MS-1D-CNN+ECA (5x)} & \textbf{PN 1,267 Unique (3-seed)} & \textbf{75.92 $\pm$ 0.91} & \textbf{Zero hash overlap; +5.93\% vs E1} \\
+\textbf{NEURALIS E9} & \textbf{MS-1D-CNN+ECA+EA (5x)} & \textbf{BCI IV 2a (9-fold LOSO)} & \textbf{43.06 $\pm$ 12.88} & \textbf{Strictly held-out subj; +10.49\% vs E1} \\
+\textbf{NEURALIS E8} & \textbf{MS-1D-CNN+ECA} & \textbf{BCI Chronological Run 6} & \textbf{50.46 $\pm$ 12.36} & \textbf{Single-session holdout; +4.63\% vs E1} \\
+\bottomrule
+\end{tabular}
+\end{table*}

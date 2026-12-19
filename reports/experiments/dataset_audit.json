@@ -1,0 +1,75 @@
+{
+  "physionet": {
+    "present": true,
+    "shape": [
+      1500,
+      64,
+      640
+    ],
+    "summary": {
+      "total_trials": 1500,
+      "unique_trials": 1267,
+      "duplicates_removed": 233
+    },
+    "per_class": {
+      "0": {
+        "total": 300,
+        "unique": 237
+      },
+      "1": {
+        "total": 300,
+        "unique": 236
+      },
+      "2": {
+        "total": 300,
+        "unique": 249
+      },
+      "3": {
+        "total": 300,
+        "unique": 245
+      },
+      "4": {
+        "total": 300,
+        "unique": 300
+      }
+    },
+    "legacy_test_overlap": {
+      "legacy_test_total": 150,
+      "legacy_test_unique": 147,
+      "overlap_with_train_or_val": 38,
+      "strictly_unseen_unique": 112
+    }
+  },
+  "bci_iv_2a": {
+    "present": true,
+    "shape": [
+      2592,
+      22,
+      640
+    ],
+    "summary": {
+      "total_trials": 2592,
+      "unique_trials": 2592,
+      "duplicates_removed": 0
+    },
+    "subjects": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "class_counts": [
+      648,
+      648,
+      648,
+      648
+    ],
+    "raw_artifacts_marked": 264,
+    "e_sessions_present": false
+  }
+}

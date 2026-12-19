@@ -1,0 +1,743 @@
+{
+  "experiment_id": "PN_POOL_fb_neuralis_r02",
+  "protocol": "PhysioNet_109_Pooled_Subject_Dependent_7_1_2_rest_r02",
+  "spec": {
+    "arch": "fb_neuralis",
+    "bands": "opt_4_bands",
+    "rest_source": "r02",
+    "win_len": 320,
+    "stride": 80,
+    "use_ea": true,
+    "spatial_mult": 24,
+    "kernel_sizes": [
+      3,
+      7
+    ],
+    "hidden_dim": 192,
+    "dropout": 0.35,
+    "epochs": 25,
+    "patience": 8,
+    "lr": 0.0025,
+    "batch_size": 256,
+    "save_ckpt_path": "checkpoints/phase3/pn_pool_fb_neuralis.pt"
+  },
+  "n_subjects": 109,
+  "n_params": 82190,
+  "flops": 4696512,
+  "train_time_s": 2965.0,
+  "n_train_win": 43135,
+  "n_val_win": 5678,
+  "n_test_win": 12144,
+  "val_best_acc": 55.71,
+  "pooled_window_acc": 58.14,
+  "pooled_balanced_acc": 58.67,
+  "pooled_macro_f1": 58.67,
+  "pooled_kappa": 0.4767,
+  "subject_window_acc": {
+    "mean": 58.16450234149825,
+    "std": 11.213201419179153,
+    "min": 33.33333333333333,
+    "max": 89.1891891891892,
+    "ci95_half_width": 2.1050986159107064
+  },
+  "subject_trial_acc": {
+    "mean": 63.90538481315885,
+    "std": 13.70739451694775,
+    "min": 31.818181818181817,
+    "max": 100.0,
+    "ci95_half_width": 2.573343342964853
+  },
+  "agg_cm_window": [
+    [
+      2117,
+      66,
+      61,
+      20,
+      25
+    ],
+    [
+      47,
+      1341,
+      375,
+      430,
+      282
+    ],
+    [
+      39,
+      356,
+      1340,
+      367,
+      318
+    ],
+    [
+      17,
+      477,
+      429,
+      1094,
+      488
+    ],
+    [
+      36,
+      383,
+      339,
+      528,
+      1169
+    ]
+  ],
+  "per_subject": [
+    {
+      "subject_id": 1,
+      "window_acc": 56.76,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 2,
+      "window_acc": 59.46,
+      "trial_acc": 68.18,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 3,
+      "window_acc": 68.47,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 4,
+      "window_acc": 45.95,
+      "trial_acc": 45.45,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 5,
+      "window_acc": 37.84,
+      "trial_acc": 45.45,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 6,
+      "window_acc": 45.05,
+      "trial_acc": 54.55,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 7,
+      "window_acc": 78.38,
+      "trial_acc": 86.36,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 8,
+      "window_acc": 51.35,
+      "trial_acc": 59.09,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 9,
+      "window_acc": 47.75,
+      "trial_acc": 45.45,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 10,
+      "window_acc": 63.96,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 11,
+      "window_acc": 33.33,
+      "trial_acc": 40.91,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 12,
+      "window_acc": 58.56,
+      "trial_acc": 59.09,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 13,
+      "window_acc": 56.76,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 14,
+      "window_acc": 57.66,
+      "trial_acc": 50.0,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 15,
+      "window_acc": 64.86,
+      "trial_acc": 77.27,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 16,
+      "window_acc": 58.56,
+      "trial_acc": 68.18,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 17,
+      "window_acc": 39.64,
+      "trial_acc": 45.45,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 18,
+      "window_acc": 67.57,
+      "trial_acc": 68.18,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 19,
+      "window_acc": 63.06,
+      "trial_acc": 77.27,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 20,
+      "window_acc": 52.25,
+      "trial_acc": 59.09,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 21,
+      "window_acc": 61.26,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 22,
+      "window_acc": 59.46,
+      "trial_acc": 77.27,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 23,
+      "window_acc": 55.86,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 24,
+      "window_acc": 49.55,
+      "trial_acc": 45.45,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 25,
+      "window_acc": 40.54,
+      "trial_acc": 31.82,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 26,
+      "window_acc": 55.86,
+      "trial_acc": 50.0,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 27,
+      "window_acc": 55.86,
+      "trial_acc": 54.55,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 28,
+      "window_acc": 57.66,
+      "trial_acc": 59.09,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 29,
+      "window_acc": 89.19,
+      "trial_acc": 100.0,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 30,
+      "window_acc": 67.57,
+      "trial_acc": 68.18,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 31,
+      "window_acc": 63.96,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 32,
+      "window_acc": 70.27,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 33,
+      "window_acc": 63.06,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 34,
+      "window_acc": 75.68,
+      "trial_acc": 81.82,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 35,
+      "window_acc": 80.18,
+      "trial_acc": 90.91,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 36,
+      "window_acc": 55.86,
+      "trial_acc": 59.09,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 37,
+      "window_acc": 59.46,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 38,
+      "window_acc": 45.95,
+      "trial_acc": 50.0,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 39,
+      "window_acc": 37.84,
+      "trial_acc": 40.91,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 40,
+      "window_acc": 53.15,
+      "trial_acc": 68.18,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 41,
+      "window_acc": 56.76,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 42,
+      "window_acc": 72.97,
+      "trial_acc": 77.27,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 43,
+      "window_acc": 57.66,
+      "trial_acc": 59.09,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 44,
+      "window_acc": 63.96,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 45,
+      "window_acc": 51.35,
+      "trial_acc": 54.55,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 46,
+      "window_acc": 64.86,
+      "trial_acc": 59.09,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 47,
+      "window_acc": 60.36,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 48,
+      "window_acc": 60.36,
+      "trial_acc": 81.82,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 49,
+      "window_acc": 71.17,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 50,
+      "window_acc": 50.45,
+      "trial_acc": 45.45,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 51,
+      "window_acc": 63.06,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 52,
+      "window_acc": 70.27,
+      "trial_acc": 77.27,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 53,
+      "window_acc": 63.96,
+      "trial_acc": 77.27,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 54,
+      "window_acc": 64.86,
+      "trial_acc": 68.18,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 55,
+      "window_acc": 65.77,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 56,
+      "window_acc": 63.06,
+      "trial_acc": 68.18,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 57,
+      "window_acc": 62.16,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 58,
+      "window_acc": 67.57,
+      "trial_acc": 77.27,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 59,
+      "window_acc": 42.34,
+      "trial_acc": 45.45,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 60,
+      "window_acc": 70.27,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 61,
+      "window_acc": 67.57,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 62,
+      "window_acc": 84.68,
+      "trial_acc": 90.91,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 63,
+      "window_acc": 49.55,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 64,
+      "window_acc": 43.24,
+      "trial_acc": 45.45,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 65,
+      "window_acc": 71.17,
+      "trial_acc": 86.36,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 66,
+      "window_acc": 40.54,
+      "trial_acc": 36.36,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 67,
+      "window_acc": 59.46,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 68,
+      "window_acc": 51.35,
+      "trial_acc": 54.55,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 69,
+      "window_acc": 51.35,
+      "trial_acc": 50.0,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 70,
+      "window_acc": 81.98,
+      "trial_acc": 90.91,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 71,
+      "window_acc": 68.47,
+      "trial_acc": 77.27,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 72,
+      "window_acc": 81.98,
+      "trial_acc": 90.91,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 73,
+      "window_acc": 65.77,
+      "trial_acc": 68.18,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 74,
+      "window_acc": 52.25,
+      "trial_acc": 59.09,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 75,
+      "window_acc": 49.55,
+      "trial_acc": 54.55,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 76,
+      "window_acc": 45.05,
+      "trial_acc": 40.91,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 77,
+      "window_acc": 45.05,
+      "trial_acc": 54.55,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 78,
+      "window_acc": 46.85,
+      "trial_acc": 45.45,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 79,
+      "window_acc": 53.15,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 80,
+      "window_acc": 55.86,
+      "trial_acc": 68.18,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 81,
+      "window_acc": 55.86,
+      "trial_acc": 59.09,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 82,
+      "window_acc": 52.25,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 83,
+      "window_acc": 47.75,
+      "trial_acc": 54.55,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 84,
+      "window_acc": 46.85,
+      "trial_acc": 59.09,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 85,
+      "window_acc": 80.18,
+      "trial_acc": 86.36,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 86,
+      "window_acc": 55.86,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 87,
+      "window_acc": 54.05,
+      "trial_acc": 54.55,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 88,
+      "window_acc": 43.97,
+      "trial_acc": 50.0,
+      "n_test_win": 141
+    },
+    {
+      "subject_id": 89,
+      "window_acc": 67.57,
+      "trial_acc": 77.27,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 90,
+      "window_acc": 62.16,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 91,
+      "window_acc": 71.17,
+      "trial_acc": 81.82,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 92,
+      "window_acc": 60.99,
+      "trial_acc": 71.43,
+      "n_test_win": 141
+    },
+    {
+      "subject_id": 93,
+      "window_acc": 68.47,
+      "trial_acc": 77.27,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 94,
+      "window_acc": 60.36,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 95,
+      "window_acc": 63.06,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 96,
+      "window_acc": 53.15,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 97,
+      "window_acc": 35.14,
+      "trial_acc": 40.91,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 98,
+      "window_acc": 46.85,
+      "trial_acc": 50.0,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 99,
+      "window_acc": 44.14,
+      "trial_acc": 40.91,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 100,
+      "window_acc": 52.08,
+      "trial_acc": 57.89,
+      "n_test_win": 96
+    },
+    {
+      "subject_id": 101,
+      "window_acc": 65.77,
+      "trial_acc": 77.27,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 102,
+      "window_acc": 61.26,
+      "trial_acc": 63.64,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 103,
+      "window_acc": 66.67,
+      "trial_acc": 77.27,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 104,
+      "window_acc": 60.36,
+      "trial_acc": 68.18,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 105,
+      "window_acc": 55.86,
+      "trial_acc": 59.09,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 106,
+      "window_acc": 45.05,
+      "trial_acc": 54.55,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 107,
+      "window_acc": 57.66,
+      "trial_acc": 72.73,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 108,
+      "window_acc": 45.95,
+      "trial_acc": 50.0,
+      "n_test_win": 111
+    },
+    {
+      "subject_id": 109,
+      "window_acc": 45.95,
+      "trial_acc": 50.0,
+      "n_test_win": 111
+    }
+  ]
+}

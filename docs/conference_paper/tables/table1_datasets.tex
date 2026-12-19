@@ -1,0 +1,18 @@
+\begin{table}[!t]
+\centering
+\caption{Dataset Characteristics and Leakage Audit Summary}
+\label{tab:datasets}
+\begin{tabular}{p{2.3cm}p{2.7cm}p{2.7cm}}
+\toprule
+\textbf{Attribute} & \textbf{PhysioNet EEGMMIDB} & \textbf{BCI Comp. IV 2a} \\
+\midrule
+Source on Disk & Derived \texttt{X.npy} (1,500) & Raw \texttt{A01T}--\texttt{A09T.mat} \\
+EEG Channels & 64 channels & 22 channels \\
+Sampling / Length & 160 Hz, 4.0 s (640 pts) & 250$\rightarrow$160 Hz, 4.0 s (640 pts) \\
+MI Classes & 5 classes (Rest, L/R/Both Fists, Feet) & 4 classes (L/R Hand, Feet, Tongue) \\
+Duplicates Found & 233 exact duplicates (38 test leaked previously) & 0 duplicates (2,592 unique; 264 artifacts marked) \\
+Unique Trials Used & 1,267 unique trials & 2,592 total (clean train/val, full 288 test/subj) \\
+Evaluation Protocol & 3-seed stratified 70/15/15 (886/190/191) & (A) 9-fold LOSO; (B) Chronological Run 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
