@@ -33,7 +33,7 @@ col_m1, col_m2, col_m3, col_m4 = st.columns(4)
 with col_m1:
     st.metric("BCI IV 2a (Session T → E)", "78.78%", "+0.66% vs. CNN-TCN-SE (78.12%) | +12.04% vs. CTNet-24")
 with col_m2:
-    st.metric("PhysioNet (5-Class)", "75.92%", "1,267 Unique (109-Subj Hybrid: 70.50% Trial)")
+    st.metric("PhysioNet (5-Class, 109 Subj)", "70.50% / 75.92%", "+2.30% vs. Ma et al. (68.20%) | E9: 75.92%")
 with col_m3:
     st.metric("CPU Inference Latency", "1.55 / 2.60 ms", "FB_NEURALIS / NEURALIS-FBTS V2")
 with col_m4:
@@ -217,7 +217,7 @@ with st.sidebar:
     # --------------------------------------
     if dataset_choice.startswith("PhysioNet"):
         st.header("⚙️ PhysioNet Architecture")
-        st.success("🧠 **NEURALIS Audited Suite** (75.92% Deduplicated · 70.50% 109-Subj Trial)")
+        st.success("🧠 **NEURALIS Audited Suite** (109-Subj Trial: 70.50% · +2.30% vs. Ma 2018 · E9: 75.92%)")
 
         st.header("📂 PhysioNet Input")
         st.info("Upload or select a real PhysioNet EEG (.edf) file.")
@@ -551,36 +551,40 @@ else:
                     text=f"{name}: {st.session_state.bci_all_probs[i]:.1f}%"
                 )
 
-        # Cross-dataset comparative summary table
-        st.divider()
-        st.markdown("#### 📑 Verified Leak-Free Benchmark & Literature Summary")
-        comp_data = {
-            "Benchmark & Protocol": [
-                "BCI IV 2a (Session T → E, 2,592 trials)",
-                "PhysioNet 5-Class (109-Subj 7:1:2 Hybrid)",
-                "PhysioNet 5-Class (1,267 Unique Pooled E9)",
-            ],
-            "Montage": ["22 Ch (160 Hz)", "64 Ch (160 Hz)", "64 Ch (160 Hz)"],
-            "Comparable Reference": [
-                "HA-FuseNet (77.89%) / CNN-TCN-SE (78.12%) / CTNet-24 repro (66.74%)",
-                "Dose et al. (2018: 68.51% 4-class SS-TL)",
-                "E1 Baseline (69.98%)",
-            ],
-            "NEURALIS (Verified)": [
-                "78.78% (V2) / 75.08% (FB)",
-                "70.50% Trial (66.93% Win)",
-                "75.92 ± 0.91%",
-            ],
-            "Status": [
-                "+0.66% to +12.04% vs. comparators (below Lian 83.43% / EEGEncoder 86.46%)",
-                "+1.99% vs. Dose SS-TL (below Lian 86.34%)",
-                "+5.94% over E1 (1.91 ms CPU)",
-            ],
-        }
-        st.table(comp_data)
-
     else:
         st.info("👈 Please select or upload a BCI IV 2a recording from the sidebar to begin.")
+
+# Cross-dataset comparative summary table (visible in both PhysioNet and BCI views)
+st.divider()
+st.markdown("#### 📑 Verified Leak-Free Benchmark & Literature Summary")
+comp_data = {
+    "Benchmark & Protocol": [
+        "BCI IV 2a (Session T → E, 2,592 trials)",
+        "PhysioNet 5-Class (109-Subj 7:1:2 Hybrid)",
+        "PhysioNet 5-Class (109-Subj 7:1:2 Matched)",
+        "PhysioNet 5-Class (1,267 Unique Pooled E9)",
+    ],
+    "Montage": ["22 Ch (160 Hz)", "64 Ch (160 Hz)", "64 Ch (160 Hz)", "64 Ch (160 Hz)"],
+    "Comparable Reference": [
+        "HA-FuseNet (77.89%) / CNN-TCN-SE (78.12%) / CTNet-24 repro (66.74%)",
+        "Ma et al. (EMBC 2018: 68.20%) / Dose et al. (68.51%) / Değirmenci (2024: 47.36%)",
+        "EEGNet (37.27%) / FBCNet (60.91%) / MSSTNet-R (64.55%)",
+        "E1 Baseline (69.98%)",
+    ],
+    "NEURALIS (Verified)": [
+        "78.78% (V2) / 75.08% (FB)",
+        "70.50% Trial (66.93% Win)",
+        "70.50% Trial (66.93% Win)",
+        "75.92 ± 0.91%",
+    ],
+    "Status": [
+        "+0.66% to +12.04% vs. comparators (below Lian 83.43% / EEGEncoder 86.46%)",
+        "+2.30% vs. Ma (2018) / +1.99% vs. Dose (2018) / +23.14% vs. Değirmenci (2024)",
+        "+5.95% to +33.23% trial acc vs. matched baselines",
+        "+5.94% over E1 (1.91 ms CPU)",
+    ],
+}
+st.table(comp_data)
 
 # Expander with guide for presentations
 with st.expander("📖 Mentor & External Examiner Presentation Guide"):
@@ -592,7 +596,7 @@ with st.expander("📖 Mentor & External Examiner Presentation Guide"):
            - All current benchmarks enforce strict zero-overlap splitting, training-only augmentation, and untouched held-out test sets.
         2. **Two Complete Multi-Dataset Benchmarks:**
            - **BCI Competition IV 2a (Session T → E, 18/18 files recovered):** 9-band `FB_NEURALISNet` achieves **75.08%** (`14,420` params, `1.55 ms`), and **NEURALIS-FBTS V2** (5-window AIRM Riemannian fusion) achieves **78.78%** ($\\kappa=0.717$)—beating **9 reproduced baselines** (incl. `CTNet-2024` `66.74%`, `MSSTNet-R` `69.64%`, `Conformer` `72.38%`, `FBCNet` `74.42%`) and exceeding **HA-FuseNet (2025: 77.89%)** and **Bdaqli et al. (2026 CNN–TCN–SE: 78.12%)**, while noting stronger SOTA reports (`Lian et al. 83.43%`, `EEGEncoder 86.46%`).
-           - **PhysioNet EEGMMIDB (all 109 subjects / 872 EDFs recovered):** Deduplicated `NEURALISNet` achieves **75.92%** (`1,267` unique trials, `1.91 ms`), and 109-subject post-split `7:1:2` `SS-TL + TS64` Hybrid reaches **70.50%** trial accuracy (beating Dose et al. 2018's `68.51%` 4-class SS-TL).
+           - **PhysioNet EEGMMIDB (all 109 subjects / 872 EDFs recovered):** 109-subject post-split `7:1:2` `SS-TL + TS64` Hybrid reaches **70.50%** trial accuracy (**66.93%** window) — beating **Ma et al. (IEEE EMBC 2018: 68.20% 5-class, +2.30%)**, **Dose et al. (ESWA 2018: 65.73% / 68.51%, +1.99%)**, **Değirmenci et al. (Frontiers 2024: 47.36%, +23.14%)**, and matched-protocol `EEGNet` (`37.27%`), `FBCNet` (`60.91%`), and `MSSTNet-R` (`64.55%`); deduplicated `E9` reaches **75.92%** (`1,267` unique trials, `1.91 ms`). Note that Lian et al.'s `86.34%` slices overlapping `1.5 s / 0.2 s` windows prior to `7:1:2` splitting.
         3. **Clinical Feasibility:**
            - Sub-3 ms CPU inference (`1.55 ms` neural / `2.60 ms` hybrid V2) enables responsive real-time bedside BCI operation without GPU hardware.
         """

@@ -1,18 +1,24 @@
 \begin{table*}[!t]
 \centering
-\caption{Full 109-Subject PhysioNet EEGMMIDB 5-Class Evaluation Under Leak-Free 7:1:2 Post-Split Windowing and 5-Fold GroupKFold Cross-Subject Splits.}
+\caption{Full 109-Subject PhysioNet EEGMMIDB 5-Class Evaluation Under Leak-Free 7:1:2 Post-Split Windowing, 5-Fold GroupKFold Cross-Subject Splits, and Comparable Literature Benchmarks.}
 \label{tab:p3_pn109}
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{lccccc}
 \toprule
 \textbf{Protocol / Model (N=109 Subjects)} & \textbf{Params} & \textbf{Window Acc (\%)} & \textbf{Trial/Subj Acc (\%)} & \textbf{Macro F1 (\%)} & \textbf{Kappa} \\
 \midrule
+De\u{g}irmenci et al. (Front. Hum. Neurosci. 2024, Multi-MI) & Reported & -- & 47.36 & -- & -- \\
+PN_SD EEGNet (109-Subj Leak-Free 7:1:2) & 2,933 & 38.23 & 37.27 & -- & 0.227 \\
+PN_SD FBCNet (109-Subj Leak-Free 7:1:2) & 5,509 & 62.07 & 60.91 & -- & 0.528 \\
+PN_SD MSSTNet-R (109-Subj Leak-Free 7:1:2) & 33,560 & 58.92 & 64.55 & -- & 0.488 \\
+Dose et al. (ESWA 2018, 109-Subj 4-Class Global / SS-TL) & Reported & -- & 65.73 / 68.51 & -- & -- \\
+Ma et al. (IEEE EMBC 2018, 5-Class RNN) & Reported & -- & 68.20 & -- & -- \\
 PN_POOL FB-NEURALIS (Global 109-Subj 7:1:2) & 82,190 & 58.14 & 63.91 ± 13.71 & 58.67 & 0.477 \\
 PN_SSTL FB-NEURALIS (109-Subj SS-TL 7:1:2) & 82,190 & 65.40 ± 12.77 & 69.93 ± 14.69 & 65.20 & 0.567 \\
 PN_SD Riemannian TS64 (109-Subj 7:1:2) & 41,605 & 59.30 ± 13.30 & 60.31 ± 16.21 & 58.53 & 0.491 \\
-PN_SD Hybrid SS-TL + TS64 (109-Subj 7:1:2) & 123,795 & 66.93 ± 13.09 & 70.50 ± 15.94 & 66.67 & 0.586 \\
+\textbf{PN_SD Hybrid SS-TL + TS64 (Ours, 109-Subj 7:1:2)} & \textbf{123,795} & \textbf{66.93 ± 13.09} & \textbf{70.50 ± 15.94} & \textbf{66.67} & \textbf{0.586} \\
 PN_CS 5-Fold GroupKFold (109 Unseen Subjects) & 142,616 & -- & 31.57 ± 1.19 & 29.41 & 0.144 \\
-MSSTNet (Published Lian et al. 2025, 109-Subj 7:1:2*) & Reported & 86.34* & -- & -- & 0.829* \\
+MSSTNet (Published Lian et al. 2025, Pre-Split 1.5s/0.2s*) & Reported & 86.34* & -- & -- & 0.829* \\
 \bottomrule
 \end{tabular}
 \end{table*}
