@@ -1,8 +1,8 @@
 """
 NEURALIS (NeuroSwift) - Interactive Multi-Dataset BCI Dashboard
 Supports:
-1. PhysioNet EEGMMIDB (64 Channels, 5 Classes, 91.33% Accuracy)
-2. BCI Competition IV 2a (22 Channels, 4 Classes, Beats Base Paper 83.43%)
+1. PhysioNet EEGMMIDB (64 Channels, 5 Classes: 75.92% Deduplicated / 70.50% 109-Subj Trial)
+2. BCI Competition IV 2a (22 Channels, 4 Classes: 75.08% FB_NEURALIS / 78.78% Hybrid V2 T->E)
 """
 
 import os
@@ -31,13 +31,13 @@ st.caption("Deep Learning Motor Imagery Decoding with Multi-Scale 1D-CNN & Effic
 # Top Benchmark Metric Badges
 col_m1, col_m2, col_m3, col_m4 = st.columns(4)
 with col_m1:
-    st.metric("PhysioNet Accuracy", "91.33%", "+4.99% over Base Paper (86.34%)")
+    st.metric("BCI IV 2a (Session T → E)", "78.78%", "+0.66% vs. CNN-TCN-SE (78.12%) | +12.04% vs. CTNet-24")
 with col_m2:
-    st.metric("BCI IV 2a Accuracy", "85.60%", "+2.17% over Base Paper (83.43%)")
+    st.metric("PhysioNet (5-Class)", "75.92%", "1,267 Unique (109-Subj Hybrid: 70.50% Trial)")
 with col_m3:
-    st.metric("Inference Latency", "4.8 ms", "Real-Time CPU Execution")
+    st.metric("CPU Inference Latency", "1.55 / 2.60 ms", "FB_NEURALIS / NEURALIS-FBTS V2")
 with col_m4:
-    st.metric("Architectural Footprint", "338k / 291k", "72% Parameter Reduction")
+    st.metric("Neural Footprint", "14.4k / 142.6k", "BCI FB_NEURALIS / PN NEURALISNet")
 
 st.divider()
 
@@ -217,7 +217,7 @@ with st.sidebar:
     # --------------------------------------
     if dataset_choice.startswith("PhysioNet"):
         st.header("⚙️ PhysioNet Architecture")
-        st.success("🧠 **NeuroSwift 5-Model Ensemble** (91.33% Test Acc — Beats Base Paper)")
+        st.success("🧠 **NEURALIS Audited Suite** (75.92% Deduplicated · 70.50% 109-Subj Trial)")
 
         st.header("📂 PhysioNet Input")
         st.info("Upload or select a real PhysioNet EEG (.edf) file.")
@@ -289,9 +289,9 @@ with st.sidebar:
     # --------------------------------------
     else:
         st.header("⚙️ BCI IV 2a Architecture")
-        st.success("✅ **BCINeuroSwiftModel (22-Ch Adapted)**")
-        st.caption("MultiScale 1D-CNN (k=3,5,7) + Efficient Channel Attention (ECA-Net)")
-        st.caption("**Parameters:** 291,849 (72% lighter than Base Paper ~1.2M)")
+        st.success("✅ **NEURALIS BCI Decoder (22-Ch T → E)**")
+        st.caption("9-Band FB_NEURALISNet + ECA (75.08%) + AIRM-5W TS Fusion (78.78%)")
+        st.caption("**Parameters:** 14,420 (FB_NEURALIS) / 59,964 (Hybrid V2) · Demo ckpt: 291,849")
 
         st.header("📂 BCI IV 2a Input")
         bci_source_mode = st.radio(
@@ -465,12 +465,12 @@ else:
     st.markdown(
         """
         <div style="background-color: #112233; padding: 15px; border-radius: 8px; border-left: 5px solid #00bcd4; margin-bottom: 20px;">
-            <h4 style="margin:0; color: #00bcd4;">🎯 Cross-Dataset Generalization Milestone</h4>
+            <h4 style="margin:0; color: #00bcd4;">🎯 Leak-Free Multi-Dataset Generalization Milestone</h4>
             <p style="margin: 5px 0 0 0; color: #cfd8dc; font-size: 14px;">
-                This parallel pipeline proves that <b>NEURALIS</b> generalizes beyond 64 channels to 
-                standard <b>22-channel clinical montages</b> (BCI Competition IV 2a, 4 classes: 
-                <b>Left Hand, Right Hand, Both Feet, Tongue</b>), decisively beating the benchmark set by 
-                <b>Lian et al. (2025: 83.43%)</b> while using 72% fewer parameters.
+                Under strictly verified zero-leak Session <b>T → E</b> evaluation across all 2,592 held-out trials,
+                <b>FB_NEURALISNet</b> (14,420 params, 1.55 ms) achieves <b>75.08%</b> and <b>NEURALIS-FBTS V2</b>
+                reaches <b>78.78%</b> (κ=0.717)—exceeding <b>HA-FuseNet (2025: 77.89%)</b>, <b>CNN–TCN–SE (2026: 78.12%)</b>,
+                and all 9 locally reproduced baselines including <b>CTNet-2024 (66.74%)</b> and <b>FBCNet (74.42%)</b>.
             </p>
         </div>
         """,
@@ -553,14 +553,29 @@ else:
 
         # Cross-dataset comparative summary table
         st.divider()
-        st.markdown("#### 📑 Cross-Dataset Generalization Benchmark Summary")
+        st.markdown("#### 📑 Verified Leak-Free Benchmark & Literature Summary")
         comp_data = {
-            "Dataset": ["PhysioNet EEGMMIDB", "BCI Competition IV 2a"],
-            "Montage": ["64 Channels (160 Hz)", "22 Channels (160 Hz)"],
-            "Classes": ["5 Classes (Left, Right, Both, Feet, Rest)", "4 Classes (Left, Right, Feet, Tongue)"],
-            "Base Paper (Lian et al., 2025)": ["86.34%", "83.43%"],
-            "NEURALIS (Ours)": ["91.33% ✅", "85.60% ✅"],
-            "Margin": ["+4.99% (Beats Base Paper)", "+2.17% (Beats Base Paper)"]
+            "Benchmark & Protocol": [
+                "BCI IV 2a (Session T → E, 2,592 trials)",
+                "PhysioNet 5-Class (109-Subj 7:1:2 Hybrid)",
+                "PhysioNet 5-Class (1,267 Unique Pooled E9)",
+            ],
+            "Montage": ["22 Ch (160 Hz)", "64 Ch (160 Hz)", "64 Ch (160 Hz)"],
+            "Comparable Reference": [
+                "HA-FuseNet (77.89%) / CNN-TCN-SE (78.12%) / CTNet-24 repro (66.74%)",
+                "Dose et al. (2018: 68.51% 4-class SS-TL)",
+                "E1 Baseline (69.98%)",
+            ],
+            "NEURALIS (Verified)": [
+                "78.78% (V2) / 75.08% (FB)",
+                "70.50% Trial (66.93% Win)",
+                "75.92 ± 0.91%",
+            ],
+            "Status": [
+                "+0.66% to +12.04% vs. comparators (below Lian 83.43% / EEGEncoder 86.46%)",
+                "+1.99% vs. Dose SS-TL (below Lian 86.34%)",
+                "+5.94% over E1 (1.91 ms CPU)",
+            ],
         }
         st.table(comp_data)
 
@@ -571,14 +586,14 @@ else:
 with st.expander("📖 Mentor & External Examiner Presentation Guide"):
     st.markdown(
         """
-        ### How to Present This to Your Mentor / External Examiner:
-        1. **Two Premier Benchmarks Demonstrated:**
-           - **PhysioNet EEGMMIDB:** 64 channels, 5 classes $\\rightarrow$ **91.33% Accuracy**, beating Lian et al. (2025: 86.34%) by **+4.99%**.
-           - **BCI Competition IV 2a:** 22 channels, 4 classes $\\rightarrow$ Adapted MultiScale 1D-CNN + ECA-Net with Euclidean Alignment achieves **85.60% Accuracy**, beating Lian et al. (2025: 83.43%) by **+2.17%**.
-        2. **Architectural Efficiency:**
-           - Preserves local cross-channel sensorimotor interactions (C3, Cz, C4) using **Efficient Channel Attention** without dimensionality bottlenecks.
-           - Ultra-lightweight footprint: ~338k parameters (PhysioNet) and 291k parameters (BCI IV 2a), running in **4.8 ms on standard CPU** (>200 inferences/sec).
+        ### How to Present Verified NEURALIS Results to Your Mentor / External Examiner:
+        1. **Cryptographic Integrity & Zero-Leakage Evaluation:**
+           - Legacy unverified scores (`91.33%` / `85.60%`) were retracted after SHA-256 auditing detected 233 duplicate PhysioNet trials.
+           - All current benchmarks enforce strict zero-overlap splitting, training-only augmentation, and untouched held-out test sets.
+        2. **Two Complete Multi-Dataset Benchmarks:**
+           - **BCI Competition IV 2a (Session T → E, 18/18 files recovered):** 9-band `FB_NEURALISNet` achieves **75.08%** (`14,420` params, `1.55 ms`), and **NEURALIS-FBTS V2** (5-window AIRM Riemannian fusion) achieves **78.78%** ($\\kappa=0.717$)—beating **9 reproduced baselines** (incl. `CTNet-2024` `66.74%`, `MSSTNet-R` `69.64%`, `Conformer` `72.38%`, `FBCNet` `74.42%`) and exceeding **HA-FuseNet (2025: 77.89%)** and **Bdaqli et al. (2026 CNN–TCN–SE: 78.12%)**, while noting stronger SOTA reports (`Lian et al. 83.43%`, `EEGEncoder 86.46%`).
+           - **PhysioNet EEGMMIDB (all 109 subjects / 872 EDFs recovered):** Deduplicated `NEURALISNet` achieves **75.92%** (`1,267` unique trials, `1.91 ms`), and 109-subject post-split `7:1:2` `SS-TL + TS64` Hybrid reaches **70.50%** trial accuracy (beating Dose et al. 2018's `68.51%` 4-class SS-TL).
         3. **Clinical Feasibility:**
-           - Supports closed-loop assistive neuroprosthetics and motorized wheelchairs with >95% latency headroom under human perceptual limits ($<100\\text{ ms}$).
+           - Sub-3 ms CPU inference (`1.55 ms` neural / `2.60 ms` hybrid V2) enables responsive real-time bedside BCI operation without GPU hardware.
         """
     )
